@@ -1,0 +1,1064 @@
+<title>Base Plate</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone-first app shell. One column of soft cards, a fixed bottom tab bar, and full-height sheets for a recipe and for step-by-step cooking. */
+:root{
+  --bg:#F1F4F0; --surface:#FFFFFF; --sunk:#E6ECE7; --ink:#15211B; --muted:#5A6A61; --line:#D8E1DA;
+  --accent:#5E2A4A; --accent-ink:#FFFFFF; --accent-soft:#F1E3EB;
+  --carb:#C98A1C; --protein:#B5523B; --fat:#5F8F2E; --veg:#2F7D6B;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:18px; --shadow:0 1px 2px rgba(21,33,27,.06), 0 8px 24px rgba(21,33,27,.06);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1411; --surface:#18201B; --sunk:#222B25; --ink:#E7EEE9; --muted:#9AA9A0; --line:#2B3530;
+  --accent:#E09BC0; --accent-ink:#2A0F1F; --accent-soft:#3A2230;
+  --carb:#E8B54E; --protein:#E5806A; --fat:#9DC765; --veg:#6CC7AF;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0F1411; --surface:#18201B; --sunk:#222B25; --ink:#E7EEE9; --muted:#9AA9A0; --line:#2B3530;
+  --accent:#E09BC0; --accent-ink:#2A0F1F; --accent-soft:#3A2230;
+  --carb:#E8B54E; --protein:#E5806A; --fat:#9DC765; --veg:#6CC7AF;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px calc(96px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.9rem;font-weight:800}
+h2{font-size:1.3rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.label{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.card{background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{flex:none}
+.logo b{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.target-pill{font-size:.8rem;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--sunk);color:var(--muted);border:0}
+
+/* big CTA */
+.hero{display:grid;gap:10px;margin:14px 0 18px}
+.decide{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:22px;padding:18px 20px;background:var(--accent);color:var(--accent-ink);text-align:left;box-shadow:0 10px 28px -12px var(--accent)}
+.decide strong{display:block;font-family:var(--display);font-size:1.35rem;font-weight:800}
+.decide span{opacity:.85;font-size:.9rem}
+.decide:active{transform:scale(.99)}
+
+/* segmented + chips */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sunk);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:11px;padding:10px 4px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 13px;font-size:.9rem;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.field{display:grid;gap:8px}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--sunk);border-radius:14px;padding:4px}
+.stepper button{width:40px;height:40px;border:0;border-radius:11px;background:var(--surface);font-size:1.2rem;font-weight:700;box-shadow:var(--shadow)}
+.stepper output{min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.steppers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.steppers .field{min-width:0}
+textarea,input[type=text],input[type=number],select{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;min-height:46px}
+textarea{resize:vertical;min-height:70px}
+details.build{border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+details.build summary{list-style:none;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;cursor:pointer}
+details.build summary::-webkit-details-marker{display:none}
+details.build summary .chev{transition:transform .2s}
+details.build[open] summary .chev{transform:rotate(180deg)}
+details.build .inner{padding:0 16px 16px;display:grid;gap:14px}
+.plate-row .label{display:flex;align-items:center;gap:6px}
+
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--sunk);color:var(--ink)}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.full{width:100%}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* meal cards */
+.list{display:grid;gap:12px}
+.meal{display:grid;gap:10px;text-align:left;width:100%;border:0;background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.meal-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.meal-top > div{min-width:0}
+.kcal{font-family:var(--display);font-weight:800;font-size:1.15rem;white-space:nowrap}
+.kcal small{font-family:var(--body);font-weight:600;font-size:.7rem;color:var(--muted);display:block;text-align:right}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.trio div{background:var(--sunk);border-radius:12px;padding:8px 10px;min-width:0}
+.trio .k{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.trio .v{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.tag.ai{background:var(--accent-soft);color:var(--accent)}
+.c{color:var(--carb)} .p{color:var(--protein)} .f{color:var(--fat)} .v{color:var(--veg)}
+.bg-c{background:var(--carb)} .bg-p{background:var(--protein)} .bg-f{background:var(--fat)} .bg-v{background:var(--veg)} .bg-x{background:var(--muted)}
+
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 10px}
+.status{padding:14px 16px;border-radius:var(--r);background:var(--accent-soft);color:var(--accent);font-weight:600;display:flex;gap:10px;align-items:center}
+.status.err{background:var(--sunk);color:var(--ink)}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+/* macros + camera */
+.ring-wrap{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .mid b{font-family:var(--display);font-size:1.7rem;font-weight:800;line-height:1}
+.mrows{display:grid;gap:10px;min-width:0}
+.mrow{display:grid;gap:4px}
+.mrow .top{margin:0;display:flex;justify-content:space-between;font-size:.85rem;font-weight:600}
+.mbar{height:8px;border-radius:5px;background:var(--sunk);overflow:hidden}
+.mbar i{display:block;height:100%;border-radius:5px}
+.split{display:grid;gap:8px}
+.split .macro-bar{height:14px}
+.split-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.8rem}
+.split-legend b{font-family:var(--display);font-size:1.05rem;display:block}
+.photo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo-row .btn{flex-direction:column;gap:4px;font-size:.82rem;padding:12px 6px;min-height:72px;text-align:center}
+.log-group h3{font-size:.8rem;font-family:var(--body);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;margin:4px 0 2px}
+.logitem{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.logitem:last-child{border-bottom:0}
+.logitem > div{min-width:0}
+.logitem .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logitem .mm{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.logitem .del{width:34px;height:34px;border-radius:10px;border:0;background:var(--sunk);display:grid;place-items:center;color:var(--muted)}
+.food-res{display:grid;gap:0}
+.food-res button{display:flex;justify-content:space-between;gap:10px;text-align:left;border:0;background:none;padding:12px 2px;border-bottom:1px solid var(--line);width:100%}
+.food-res button span:last-child{color:var(--muted);font-size:.82rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gram-row{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
+.gram-row button{height:46px;border:0;border-radius:12px;background:var(--sunk);font-weight:700;font-size:1.1rem}
+.gram-row input{text-align:center;font-weight:700;font-size:1.1rem}
+.seg4{grid-template-columns:repeat(4,1fr)}
+.seg5{grid-template-columns:repeat(5,1fr)}
+.seg5 button{font-size:.85rem;padding:10px 2px}
+.seg4 button{font-size:.85rem}
+.spotted{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.review{display:grid;grid-template-columns:auto 1fr 84px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.review input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.review input[type=number]{min-height:40px;padding:8px;text-align:center}
+.review > div{min-width:0}
+.suggest{display:grid;gap:10px;border:2px solid var(--accent)}
+ul.why{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+ul.why li{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:.92rem}
+ul.why li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:7px}
+.tag.sale{background:color-mix(in srgb,var(--fat) 18%,transparent);color:var(--fat)}
+.spec-btn{border:0;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.spec-btn > div{min-width:0}
+.spec-item{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.spec-item:last-child{border-bottom:0}
+.spec-item > span:first-child{min-width:0}
+a.ext{color:var(--accent);font-weight:700}
+.pick-name{font-size:1.6rem}
+.linkish{border:0;background:none;color:var(--accent);font-weight:700;padding:16px 0;display:flex;gap:8px;align-items:center}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:16px 18px;text-align:left;display:grid;gap:2px;min-height:64px;align-content:center}
+.opt b{font-size:1.1rem}
+.q-emo{font-size:3.2rem;line-height:1}
+.opt{display:flex;align-items:center;gap:14px}
+.opt .opt-txt{display:grid;gap:2px}
+.opt small{color:var(--muted);font-size:.9rem}
+.opt .opt-emo{font-size:2rem;line-height:1;width:44px;text-align:center;flex:none}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.fdots{display:flex;gap:6px;flex:1;margin:0 12px}
+.fdots i{height:6px;flex:1;border-radius:3px;background:var(--sunk)}
+.fdots i.on{background:var(--accent)}
+.num-in{display:flex;align-items:center;gap:12px}
+.num-in input{font-size:1.8rem;font-weight:700;text-align:center;min-height:64px}
+.cook-body{overflow-y:auto;min-height:0;justify-content:safe center}
+.cook-ings{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:1.1rem}
+.cook-ings li{display:grid;grid-template-columns:40px 96px 1fr;gap:10px;align-items:center}
+.cook .av{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+.step-emo{font-size:2.8rem;line-height:1}
+.av{width:38px;height:38px;border-radius:12px;background:var(--sunk);display:grid;place-items:center;font-size:1.25rem;flex:none;line-height:1}
+.plate{--s:120px;width:var(--s);height:var(--s);max-width:100%;border-radius:50%;position:relative;flex:none;background:conic-gradient(color-mix(in srgb,var(--veg) 24%,var(--surface)) 0 50%,color-mix(in srgb,var(--protein) 24%,var(--surface)) 50% 75%,color-mix(in srgb,var(--carb) 28%,var(--surface)) 75% 100%);box-shadow:inset 0 0 0 calc(var(--s)*.055) var(--surface),0 0 0 1.5px var(--line),var(--shadow)}
+.plate span{position:absolute;transform:translate(-50%,-50%);line-height:1;white-space:nowrap}
+.plate .pv{left:73%;top:50%;font-size:calc(var(--s)*.19)}
+.plate .pp{left:31%;top:69%;font-size:calc(var(--s)*.16)}
+.plate .pc{left:31%;top:31%;font-size:calc(var(--s)*.16)}
+.plate .pf{left:50%;top:50%;font-size:calc(var(--s)*.12);background:var(--surface);border-radius:50%;padding:calc(var(--s)*.035);box-shadow:var(--shadow)}
+.plate-row-vis{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.plate-key{display:grid;gap:7px;font-size:.88rem;min-width:0}
+.plate-key div{display:grid;grid-template-columns:10px auto 1fr;gap:8px;align-items:center;min-width:0}
+.plate-key .dot{width:10px;height:10px;border-radius:50%}
+.plate-key span:last-child{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meal.meal-vis{grid-template-columns:auto 1fr;align-items:center;gap:14px}
+.meal-body{display:grid;gap:8px;min-width:0}
+.ing .q{flex-basis:92px!important}
+nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:.72rem;font-weight:600;color:var(--muted);position:relative}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+nav.tabs .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--accent);color:var(--accent-ink);font-size:.62rem;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:center;gap:8px}
+.icon-btn{width:44px;height:44px;border-radius:14px;border:0;background:var(--sunk);display:grid;place-items:center}
+.icon-btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.sheet .wrap{padding-block:4px calc(110px + env(safe-area-inset-bottom,0px))}
+.sheet-foot{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-foot .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+
+.macro-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.macro-legend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.macro-legend b{display:block;font-family:var(--display);font-size:1.15rem}
+.macro-legend span{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.fit{display:grid;gap:6px}
+.meter{height:8px;border-radius:5px;background:var(--sunk);position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--veg);border-radius:5px}
+.ing-group{display:grid;gap:2px}
+.ing-group h3{display:flex;align-items:center;gap:8px;font-size:.8rem;font-family:var(--body);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+.ing-group h3 .dot{width:9px;height:9px;border-radius:50%}
+.ing{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ing:last-child{border-bottom:0}
+.ing input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.ing .q{font-weight:700;flex:0 0 108px;font-variant-numeric:tabular-nums}
+.ing .n{min-width:0}
+.ing.done .n,.ing.done .q{color:var(--muted);text-decoration:line-through}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+ol.steps li::before{content:counter(s);width:32px;height:32px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+
+/* cook mode */
+.cook{position:fixed;inset:0;z-index:60;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.cook .icon-btn{background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg)}
+.cook .dots{display:flex;gap:6px}
+.cook .dots i{height:6px;flex:1;border-radius:3px;background:color-mix(in srgb,var(--bg) 22%,transparent)}
+.cook .dots i.on{background:var(--bg)}
+.cook-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:560px;margin:0 auto;width:100%}
+.cook-body .label{color:color-mix(in srgb,var(--bg) 65%,transparent)}
+.cook-step{font-family:var(--display);font-weight:600;font-size:clamp(1.6rem,6.5vw,2.3rem);line-height:1.2;text-wrap:pretty}
+.timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.timer .t{font-family:var(--display);font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.cook .btn.ghost{background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg)}
+.cook .btn.light{background:var(--bg);color:var(--ink)}
+.cook-foot{display:grid;grid-template-columns:1fr 2fr;gap:10px;max-width:560px;margin:0 auto;width:100%}
+
+/* shop */
+.aisle{display:grid;gap:0}
+.aisle h3{margin:6px 0 2px}
+.empty{text-align:center;padding:30px 18px;display:grid;gap:10px;justify-items:center}
+.empty svg{color:var(--muted)}
+.keep{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.92rem}
+.keep span:nth-child(even){color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.hands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hands div{background:var(--sunk);border-radius:14px;padding:12px;display:grid;gap:2px}
+.hands b{font-family:var(--display)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .field{min-width:0}
+.big-num{font-family:var(--display);font-weight:800;font-size:2.2rem;line-height:1}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:80;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
+@media (max-width:380px){.trio{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app"></div>
+<nav class="tabs" aria-label="Main">
+  <div class="in">
+    <button data-tab="cook"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 5v8l4 3"/></svg>Cook</button>
+    <button data-tab="macros"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Track</button>
+    <button data-tab="shop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16l-1.5 9h-13z"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16" cy="19.5" r="1.3"/><path d="M4 6 3 3H1"/></svg>Shop<span class="badge" id="shopBadge" hidden></span></button>
+    <button data-tab="me"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</button>
+  </div>
+</nav>
+<div id="sheet" class="sheet" hidden></div>
+<div id="cook" class="cook" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<input type="file" id="camInput" accept="image/*" hidden>
+
+<script>
+/* ---------- data ---------- */
+const AISLES={F:"Fruit & veg",M:"Meat & deli",D:"Dairy & eggs",B:"Bakery",P:"Pantry",Z:"Freezer"};
+const AISLE_ORDER=["F","M","D","B","P","Z"];
+const ROLES={c:"Base carb",p:"Protein",f:"Healthy fat",v:"Veg & extras",x:"Flavour"};
+const METHODS={nocook:"No cook",microwave:"Microwave",onepan:"One pan",tray:"Tray bake"};
+const CLEAN={nocook:"1 bowl",microwave:"1 bowl",onepan:"1 pan",tray:"1 lined tray"};
+
+const LIB=[
+{id:"l1",name:"Balsamic chicken crunch salad",meal:["lunch","dinner"],min:10,method:"nocook",salad:true,plate:["Chickpeas","BBQ chicken","Feta + olive oil"],macro:[540,45,36,22],keeps:"Undressed, 4 days in the fridge",
+ing:[["BBQ chicken breast, shredded",120,"g","M","p"],["Chickpeas, drained",.5,"can:400 g","P","c"],["Red cabbage, shredded",1,"cup","F","v"],["Carrot, grated",1,"whole","F","v"],["Corn kernels (tinned)",.25,"cup","P","v"],["Feta, crumbled",30,"g","D","f"],["Extra virgin olive oil",2,"tsp","P","f"],["Balsamic vinegar",1,"tbsp","P","x"]],
+steps:["Drain and rinse the chickpeas in a sieve.","Pile the cabbage, carrot, corn and chickpeas into a big bowl or lunchbox.","Top with the shredded chicken and crumbled feta.","Shake the oil, balsamic and a pinch of salt and pepper in a jar. Pour over just before eating."]},
+{id:"l2",name:"Tuna & white bean balsamic bowl",meal:["lunch","dinner"],min:5,method:"microwave",salad:true,plate:["Brown rice + beans","Canned tuna","Olive oil"],macro:[550,46,62,13],keeps:"Fridge, 2 days",
+ing:[["Tuna in springwater, drained",1,"can:185 g","P","p"],["Cannellini beans, drained",.5,"can:400 g","P","c"],["Microwave brown rice",.5,"pouch:250 g","P","c"],["Cherry tomatoes, halved",8,"whole","F","v"],["Baby cucumber, chopped",1,"whole","F","v"],["Red onion, finely sliced",.25,"whole","F","v"],["Extra virgin olive oil",2,"tsp","P","f"],["Balsamic vinegar",1,"tbsp","P","x"]],
+steps:["Heat the rice pouch in the microwave for 90 seconds, then tip half into a bowl.","Add the drained beans, tomatoes, cucumber and onion.","Flake the tuna over the top.","Drizzle with the oil and balsamic, season and toss."]},
+{id:"l3",name:"BBQ chicken burrito bowl",meal:["lunch","dinner"],min:8,method:"microwave",salad:false,plate:["Brown rice","BBQ chicken","Avocado + cheese"],macro:[575,44,62,17],keeps:"Fridge, 3 days (add avocado fresh)",
+ing:[["Microwave brown rice",.5,"pouch:250 g","P","c"],["BBQ chicken breast, shredded",100,"g","M","p"],["Black beans, drained",.25,"can:400 g","P","c"],["Frozen corn kernels",.25,"cup","Z","v"],["Tomato salsa (jar)",2,"tbsp","P","x"],["Avocado",.25,"whole","F","f"],["Grated light tasty cheese",20,"g","D","f"]],
+steps:["Microwave the rice and frozen corn together in a bowl for 2 minutes.","Add the black beans and chicken. Microwave 1 minute more.","Top with salsa, cheese and sliced avocado."]},
+{id:"l4",name:"Beef taco skillet wrap",meal:["lunch","dinner"],min:15,method:"onepan",salad:false,plate:["Wholemeal wrap","Lean beef mince","Cheese + sour cream"],macro:[560,40,52,19],keeps:"Mince keeps 4 days in the fridge, 2 months frozen",
+ing:[["Lean beef mince (5-star)",120,"g","M","p"],["Brown onion, diced",.5,"whole","F","v"],["Frozen mixed veg",1,"cup","Z","v"],["Diced tomatoes (tinned)",.25,"can:400 g","P","v"],["Taco seasoning",2,"tsp","P","x"],["Wholemeal wrap",1,"whole","B","c"],["Light sour cream",1,"tbsp","D","f"],["Grated light tasty cheese",20,"g","D","f"]],
+steps:["Brown the mince and onion in a non-stick pan on high, breaking it up, for 5 minutes.","Stir in the frozen veg, tomatoes and taco seasoning. Simmer 5 minutes until thick.","Spoon onto a warmed wrap, add cheese and sour cream, then roll up."]},
+{id:"l5",name:"Egg fried rice with edamame",meal:["breakfast","lunch","dinner"],min:10,method:"onepan",salad:false,plate:["Brown rice","Eggs + edamame","Sesame oil"],macro:[570,29,70,19],keeps:"Fridge, 3 days",
+ing:[["Microwave brown rice",.5,"pouch:250 g","P","c"],["Eggs",2,"whole","D","p"],["Frozen shelled edamame",.5,"cup","Z","p"],["Frozen peas, corn & carrot",1,"cup","Z","v"],["Spring onion, sliced",1,"whole","F","v"],["Sesame oil",1,"tsp","P","f"],["Salt-reduced soy sauce",1,"tbsp","P","x"]],
+steps:["Heat the sesame oil in a non-stick pan. Add the frozen veg and edamame and stir-fry for 3 minutes.","Push it all to one side, crack in the eggs and scramble until just set.","Add the rice and soy sauce and toss on high for 2 minutes. Scatter over the spring onion."]},
+{id:"l6",name:"PB & berry overnight oats",meal:["breakfast"],min:5,method:"nocook",salad:false,plate:["Rolled oats","Greek yoghurt","Peanut butter"],macro:[485,29,55,15],keeps:"Fridge, 4 days. Make a batch on Sunday",
+ing:[["Rolled oats",.5,"cup","P","c"],["High-protein Greek yoghurt",150,"g","D","p"],["Milk (any kind)",80,"ml","D","x"],["Frozen mixed berries",.5,"cup","Z","v"],["Peanut butter",1,"tbsp","P","f"]],
+steps:["Stir the oats, yoghurt and milk together in a jar or container.","Top with frozen berries (they thaw overnight) and the peanut butter.","Lid on and into the fridge overnight. Eat cold, straight from the jar."]},
+{id:"l7",name:"Balsamic chicken traybake",meal:["dinner"],min:30,method:"tray",salad:false,plate:["Sweet potato","Chicken thigh","Olive oil"],macro:[480,34,42,15],keeps:"Fridge, 4 days",
+ing:[["Skinless chicken thigh fillets",150,"g","M","p"],["Sweet potato, cubed",150,"g","F","c"],["Frozen broccoli florets",1,"cup","Z","v"],["Red onion, cut in wedges",.5,"whole","F","v"],["Olive oil",1,"tsp","P","f"],["Balsamic vinegar",1,"tbsp","P","x"],["Honey",1,"tsp","P","x"],["Garlic powder",.5,"tsp","P","x"]],
+steps:["Heat the oven to 220°C (200°C fan) or an air fryer to 200°C. Line a tray with baking paper.","Toss everything except the broccoli on the tray with salt and pepper.","Roast for 15 minutes.","Add the frozen broccoli and roast 10 minutes more. Spoon the pan juices over to serve."]},
+{id:"l8",name:"Creamy pesto chicken pasta",meal:["lunch","dinner"],min:15,method:"onepan",salad:false,plate:["Wholemeal pasta","BBQ chicken","Pesto"],macro:[560,42,56,19],keeps:"Fridge, 3 days",
+ing:[["Wholemeal pasta (dry)",65,"g","P","c"],["BBQ chicken breast, shredded",100,"g","M","p"],["Frozen spinach",.5,"cup","Z","v"],["Cherry tomatoes, halved",6,"whole","F","v"],["Basil pesto (jar)",1,"tbsp","P","f"],["Light cream cheese",15,"g","D","f"]],
+steps:["Boil the pasta in salted water as the packet says. Add the frozen spinach for the last 2 minutes.","Scoop out ¼ cup of the pasta water, then drain.","Back in the pot, stir through the pesto, cream cheese, chicken, tomatoes and a splash of pasta water until creamy."]},
+{id:"l9",name:"Halloumi & lentil balsamic salad",meal:["lunch","dinner"],min:10,method:"onepan",salad:true,plate:["Lentils + pita","Halloumi","Olive oil"],macro:[540,28,48,24],keeps:"Salad keeps 3 days. Cook the halloumi fresh",
+ing:[["Halloumi, sliced",60,"g","D","p"],["Brown lentils, drained",.5,"can:400 g","P","c"],["Wholemeal pita",1,"whole","B","c"],["Red cabbage, shredded",1,"cup","F","v"],["Roasted capsicum (jar)",.25,"cup","P","v"],["Carrot, grated",.5,"whole","F","v"],["Extra virgin olive oil",1,"tsp","P","f"],["Balsamic vinegar",1,"tbsp","P","x"]],
+steps:["Fry the halloumi in a dry non-stick pan for 2 minutes each side until golden.","Toss the lentils, cabbage, capsicum and carrot with the oil and balsamic.","Top with the halloumi and tear the pita on the side."]},
+{id:"l10",name:"Tuna sushi bowl",meal:["lunch","dinner"],min:5,method:"microwave",salad:false,plate:["Brown rice","Canned tuna + edamame","Japanese mayo"],macro:[480,44,48,11],keeps:"Fridge, 2 days",
+ing:[["Microwave brown rice",.5,"pouch:250 g","P","c"],["Tuna in springwater, drained",1,"can:185 g","P","p"],["Frozen shelled edamame",.25,"cup","Z","p"],["Baby cucumber, sliced",1,"whole","F","v"],["Carrot, grated",.5,"whole","F","v"],["Light Japanese mayo",1,"tbsp","P","f"],["Salt-reduced soy sauce",2,"tsp","P","x"],["Sesame seeds",1,"tsp","P","f"]],
+steps:["Microwave the rice and edamame together for 90 seconds.","Top with the tuna, cucumber and carrot.","Zigzag the mayo over, splash with soy and sprinkle the sesame seeds."]},
+{id:"l11",name:"Microwave egg & cheese wrap",meal:["breakfast"],min:5,method:"microwave",salad:false,plate:["Wholemeal wrap","Eggs","Cheese"],macro:[430,27,32,20],keeps:"Best eaten fresh",
+ing:[["Eggs",2,"whole","D","p"],["Frozen spinach",.25,"cup","Z","v"],["Wholemeal wrap",1,"whole","B","c"],["Grated light tasty cheese",20,"g","D","f"],["Tomato salsa (jar)",1,"tbsp","P","x"]],
+steps:["Whisk the eggs and frozen spinach in a mug with a fork.","Microwave 1 minute, stir, then 30 to 45 seconds more until set.","Tip onto the wrap, add the cheese and salsa, and roll up."]},
+{id:"l12",name:"Honey soy pork noodles",meal:["dinner"],min:12,method:"onepan",salad:false,plate:["Hokkien noodles","Lean pork","Oil"],macro:[550,36,62,12],keeps:"Fridge, 3 days",
+ing:[["Lean pork stir-fry strips",120,"g","M","p"],["Hokkien noodles",150,"g","P","c"],["Frozen stir-fry veg",1.5,"cup","Z","v"],["Honey soy stir-fry sauce",2,"tbsp","P","x"],["Vegetable oil",1,"tsp","P","f"]],
+steps:["Soak the noodles in a bowl of hot tap water for 1 minute to loosen, then drain.","Heat the oil in a wok or big pan on high. Stir-fry the pork for 3 minutes.","Add the frozen veg and cook 3 minutes, then the noodles and sauce. Toss for 2 minutes."]},
+/* snacks */
+{id:"s1",name:"Tuna & cottage cheese corn thins",meal:["snack"],min:3,method:"nocook",salad:false,plate:["Corn thins","Tuna","Cottage cheese"],macro:[230,24,20,5],keeps:"Make fresh",
+ing:[["Corn thins",3,"whole","P","c"],["Tuna in springwater, drained",1,"can:95 g","P","p"],["Cottage cheese",2,"tbsp","D","f"],["Cherry tomatoes, halved",4,"whole","F","v"],["Cracked pepper",1,"pinch","P","x"]],
+steps:["Spread the cottage cheese over the corn thins.","Top with the tuna and tomatoes, then plenty of pepper."]},
+{id:"s2",name:"Greek yoghurt crunch cup",meal:["snack","breakfast"],min:2,method:"nocook",salad:false,plate:["Berries","Greek yoghurt","Almonds"],macro:[230,20,20,7],keeps:"Fridge, 2 days (add almonds fresh)",
+ing:[["High-protein Greek yoghurt",170,"g","D","p"],["Frozen mixed berries",.25,"cup","Z","c"],["Almonds, roughly chopped",10,"g","P","f"],["Cinnamon",.25,"tsp","P","x"]],
+steps:["Spoon the yoghurt into a cup and top with the frozen berries.","Scatter over the almonds and cinnamon. Wait 5 minutes if you like the berries softer."]},
+{id:"s3",name:"Apple & peanut butter stack",meal:["snack"],min:3,method:"nocook",salad:false,plate:["Apple","Peanut butter","Peanut butter"],macro:[190,5,22,9],keeps:"Make fresh",
+ing:[["Apple, sliced into rounds",1,"whole","F","c"],["Peanut butter",1,"tbsp","P","f"],["Cinnamon",.25,"tsp","P","x"]],
+steps:["Slice the apple crossways into rounds (no need to core it, just flick out the seeds).","Spread each round thinly with peanut butter and dust with cinnamon."]},
+{id:"s4",name:"Crispy paprika chickpeas",meal:["snack"],min:15,method:"tray",salad:false,plate:["Chickpeas","Chickpeas","Olive oil"],macro:[190,9,22,6],keeps:"Airtight jar, 3 days",
+ing:[["Chickpeas, drained",.5,"can:400 g","P","c"],["Olive oil",1,"tsp","P","f"],["Smoked paprika",.5,"tsp","P","x"],["Salt",1,"pinch","P","x"]],
+steps:["Pat the chickpeas dry on paper towel.","Toss with the oil, paprika and salt.","Air fry at 200°C for 12 to 15 minutes, shaking halfway, until crunchy (or bake 25 minutes at 220°C on a lined tray)."]},
+{id:"s5",name:"Egg & cheese snack box",meal:["snack"],min:2,method:"nocook",salad:false,plate:["Carrot sticks","Boiled eggs","Cheese"],macro:[230,18,5,15],keeps:"Fridge, 3 days",
+ing:[["Peeled boiled eggs (ready-made)",2,"whole","D","p"],["Light tasty cheese, sliced",20,"g","D","f"],["Baby cucumber",1,"whole","F","v"],["Carrot, cut into sticks",1,"whole","F","c"]],
+steps:["Pack everything into a container. Salt and pepper on the eggs makes them."]},
+/* sweet treats */
+{id:"t1",name:"Chocolate protein mug cake",meal:["treat"],min:3,method:"microwave",salad:false,plate:["Self-raising flour","Protein powder + egg","Egg yolk"],macro:[260,32,15,8],keeps:"Eat warm",
+ing:[["Protein powder (chocolate or vanilla)",30,"g","P","p"],["Self-raising flour",1,"tbsp","P","c"],["Cocoa powder",1,"tbsp","P","x"],["Egg",1,"whole","D","p"],["Milk (any kind)",3,"tbsp","D","x"],["Dark chocolate, chopped",1,"square","P","f"]],
+steps:["Whisk everything except the chocolate in a big mug with a fork.","Push the chocolate into the middle.","Microwave 60 to 75 seconds until just set. Let it sit 1 minute (it's very hot)."]},
+{id:"t2",name:"Frozen yoghurt berry bark",meal:["treat"],min:10,method:"nocook",salad:false,plate:["Berries + honey","Greek yoghurt","Dark chocolate"],macro:[260,19,27,9],keeps:"Freezer, 2 weeks. Make a tray, snap off a piece",
+ing:[["High-protein Greek yoghurt",170,"g","D","p"],["Frozen mixed berries",.5,"cup","Z","c"],["Honey",1,"tsp","P","x"],["Dark chocolate",2,"square","P","f"]],
+steps:["Stir the honey through the yoghurt and spread it 1 cm thick on a baking-paper-lined plate.","Scatter the berries on top.","Melt the chocolate in the microwave in 20-second bursts and drizzle it over.","Freeze 2 hours, then snap into pieces."]},
+{id:"t3",name:"Choc banana nice cream",meal:["treat"],min:5,method:"nocook",salad:false,plate:["Frozen banana","Greek yoghurt","Peanut butter"],macro:[230,9,34,6],keeps:"Freeze sliced bananas ahead so it's always ready",
+ing:[["Frozen banana, sliced",1,"whole","Z","c"],["High-protein Greek yoghurt",2,"tbsp","D","p"],["Cocoa powder",1,"tsp","P","x"],["Peanut butter",1,"tsp","P","f"]],
+steps:["Put the frozen banana, yoghurt and cocoa in a tall cup.","Blitz with a stick blender until thick and creamy like soft serve.","Swirl the peanut butter through and eat straight away."]},
+{id:"t4",name:"Microwave apple crumble cup",meal:["treat"],min:5,method:"microwave",salad:false,plate:["Apple + oats","Greek yoghurt","Butter"],macro:[270,13,40,6],keeps:"Eat warm",
+ing:[["Apple, diced",1,"whole","F","c"],["Rolled oats",3,"tbsp","P","c"],["Butter",1,"tsp","D","f"],["Honey",1,"tsp","P","x"],["Cinnamon",.5,"tsp","P","x"],["High-protein Greek yoghurt",100,"g","D","p"]],
+steps:["Put the apple and half the cinnamon in a mug and microwave 2 minutes.","Mix the oats, butter, honey and the rest of the cinnamon with a fork, then scatter on top.","Microwave 1 minute more. Top with a cold dollop of yoghurt."]},
+{id:"t5",name:"Choc peanut protein balls",meal:["treat","snack"],min:10,method:"nocook",salad:false,plate:["Rolled oats","Protein powder","Peanut butter"],macro:[210,13,20,9],keeps:"Fridge, 1 week. Quantities are 2 balls; make 6+ days at once",
+ing:[["Rolled oats",3,"tbsp","P","c"],["Protein powder (chocolate)",15,"g","P","p"],["Peanut butter",1,"tbsp","P","f"],["Honey",1,"tsp","P","x"],["Cocoa powder",1,"tsp","P","x"],["Milk (any kind)",1,"tbsp","D","x"]],
+steps:["Mix everything in one bowl until it holds together (add a splash more milk if crumbly).","Roll into 2 balls per serve.","Chill 20 minutes, or eat straight away."]}
+];
+
+const PLATE_OPTS={
+ c:["Any","Rice","Pasta","Wraps","Sweet potato","Oats","Noodles","Beans & lentils","Potato"],
+ p:["Any","Chicken","Beef mince","Eggs","Canned tuna","Pork","Turkey","Halloumi or feta","Greek yoghurt","Tofu"],
+ f:["Any","Olive oil","Avocado","Cheese","Nuts & seeds","Pesto","Peanut butter"]
+};
+
+const KEEPERS=[["Frozen veg (broccoli, peas, stir-fry mix)","months"],["Tinned corn, beans, lentils, tomatoes, beetroot","1–2 yrs"],["Jarred roast capsicum, salsa, pesto","weeks once open"],["Red or green cabbage (whole)","3–5 wks"],["Carrots","3–4 wks"],["Brown & red onions","1–2 mths"],["Sweet potato & potato","3–4 wks"],["Capsicum","1–2 wks"],["Cherry tomatoes","1–2 wks"],["Baby cucumbers","1 wk"],["Avoid: lettuce, fresh herbs, bagged spinach","2–4 days"]];
+
+/* per 100 g (or 100 ml): [name, kcal, protein, carbs, fat, [[serving label, grams], ...]] — typical AU values, estimates */
+const FOODS=[
+["Chicken breast, cooked",165,31,0,3.6,[["1 palm",120]]],["BBQ chicken, skin off",170,28,0,6.5,[["1 palm",120]]],["Chicken thigh, skinless, raw",125,20,0,5,[["1 fillet",120]]],
+["Lean beef mince 5-star, raw",130,21,0,5,[["120 g",120]]],["Turkey mince, raw",150,20,0,7.5,[["120 g",120]]],["Pork stir-fry strips, raw",120,22,0,3,[["120 g",120]]],
+["Egg",140,12.5,0.5,9.7,[["1 egg",50],["2 eggs",100]]],["Tuna in springwater, drained",110,25,0,1,[["95 g can",70],["185 g can",140]]],["Tofu, firm",125,13,2,7.5,[["½ block",150]]],
+["Greek yoghurt, high protein",75,10,5,1.5,[["¾ cup",170]]],["Greek yoghurt, full fat",130,5,5,10,[["¾ cup",170]]],["Cottage cheese",100,12,3,4.5,[["½ cup",120]]],
+["Milk, full cream",64,3.4,4.8,3.4,[["1 cup",250]]],["Milk, skim",35,3.5,5,0.1,[["1 cup",250]]],["Feta",260,15,1,21,[["1 thumb",30]]],["Halloumi",320,22,2,25,[["3 slices",60]]],
+["Light tasty cheese, grated",300,30,0.5,19,[["¼ cup",20]]],["Light sour cream",180,3.5,5,16,[["1 tbsp",20]]],["Protein powder (whey)",380,78,6,5,[["1 scoop",30]]],
+["Rolled oats",380,12,60,8,[["½ cup",45]]],["Brown rice, cooked",120,2.7,25,1,[["½ pouch",125],["1 cup",180]]],["White rice, cooked",130,2.4,28,0.3,[["1 cup",180]]],
+["Wholemeal pasta, dry",350,13,65,2.5,[["1 serve",70]]],["Pasta, cooked",150,5.5,30,1,[["1 cup",160]]],["Hokkien noodles",160,5,32,1,[["1 serve",150]]],
+["Wholemeal wrap",290,9,45,6,[["1 wrap",64]]],["Wholemeal bread",240,10,40,3.5,[["1 slice",38],["2 slices",76]]],["Sweet potato",86,1.6,20,0.1,[["1 fist",150]]],["Potato",77,2,17,0.1,[["1 medium",170]]],
+["Chickpeas, tinned, drained",140,7.5,17,2.6,[["½ can",120]]],["Black beans, tinned, drained",110,7,16,0.5,[["½ can",120]]],["Lentils, tinned, drained",90,7,12,0.5,[["½ can",120]]],["Cannellini beans, tinned, drained",95,7,13,0.5,[["½ can",120]]],
+["Edamame, shelled",120,11,9,5,[["½ cup",75]]],["Avocado",160,2,1.5,15,[["¼ avocado",50],["½ avocado",100]]],["Olive oil",884,0,0,100,[["1 tsp",5],["1 tbsp",18]]],
+["Peanut butter",600,25,15,50,[["1 tbsp",20]]],["Almonds",580,21,6,50,[["small handful",30]]],["Basil pesto",450,5,5,45,[["1 tbsp",20]]],["Japanese mayo, light",330,1,6,33,[["1 tbsp",15]]],
+["Frozen mixed veg",60,3,9,0.5,[["1 cup",130]]],["Broccoli",35,3,3,0.5,[["1 cup",90]]],["Cabbage",25,1.3,4,0.1,[["1 cup",70]]],["Carrot",35,0.8,7,0.2,[["1 carrot",80]]],
+["Cherry tomatoes",18,0.9,3,0.2,[["8 tomatoes",120]]],["Cucumber",12,0.6,2,0.1,[["1 baby cucumber",80]]],["Corn kernels, tinned",80,3,14,1.5,[["¼ cup",40]]],["Capsicum",28,1,5,0.3,[["½ capsicum",80]]],
+["Frozen mixed berries",45,1,8,0.3,[["½ cup",75]]],["Banana",90,1.2,20,0.3,[["1 banana",120]]],["Apple",55,0.3,12,0.2,[["1 apple",150]]],
+["Balsamic vinegar",110,0.5,24,0,[["1 tbsp",20]]],["Honey",300,0,82,0,[["1 tsp",7]]],["Dark chocolate",540,7,45,38,[["2 squares",20]]],["Potato chips",530,6,52,32,[["small bag",45]]]
+];
+const MEALS=["breakfast","lunch","dinner","snack"];
+
+/* ---------- state ---------- */
+const KEY="baseplate.v1";
+const DEF={tab:"cook",meal:"dinner",methods:[],salad:false,people:1,days:1,plate:{c:"Any",p:"Any",f:"Any"},note:"",profile:null,saved:[],shop:[],fit:true,logs:{}};
+let S=Object.assign({},DEF);
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign({},DEF,JSON.parse(raw))}catch(e){}
+{const h=new Date().getHours();S.meal=h<10?"breakfast":h<15?"lunch":"dinner";S.tab="cook";S.cookView="home";S.days=1}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let results=[], aiState={busy:false,msg:"",err:"",spotted:[]}, sample=null, sampleChecked=false, camOK=false, openRecipe=null, ctl=null;
+let sheetMode="recipe", calc=null, photo=null, camKind=null;
+const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function todayItems(){return (S.logs&&S.logs[todayKey()])||[]}
+function mealNow(){const h=new Date().getHours();return h<10?"breakfast":h<15?"lunch":h>=17&&h<21?"dinner":"snack"}
+function addLog(it){
+  const k=todayKey(); S.logs=S.logs||{}; (S.logs[k]=S.logs[k]||[]).push(Object.assign({id:"i"+Date.now()+Math.random().toString(36).slice(2,6)},it));
+  const keep=Object.keys(S.logs).sort().slice(-14); for(const d of Object.keys(S.logs)) if(!keep.includes(d)) delete S.logs[d];
+  save();
+}
+/* ---------- specials + suggestions ---------- */
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function weekKey(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+4)%7));return ymd(d)} /* Woolworths specials run Wed–Tue */
+function activeSpecials(){return S.specials&&S.specials.week===weekKey()?S.specials.items:[]}
+const STOP=new Set("frozen tinned drained light extra virgin fresh whole baby shredded sliced diced grated finely cubed halved chopped mixed microwave skinless lean dry jar shelled crumbled fillets fillet breast strips stir fry high protein salt reduced kind brown white black green yellow purple sauce powder seeds kernels florets wedges cooked".split(" "));
+function ingKeys(name){return name.split(",")[0].toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3&&!STOP.has(w))}
+function onSale(r){const sp=activeSpecials();if(!sp.length||!r.ing)return[];const hits=[];
+  for(const s of sp){const n=String(s.name).toLowerCase();if(r.ing.some(i=>ingKeys(i[0]).some(k=>n.includes(k))))hits.push(s)}return hits}
+let sugg=[], suggI=0, specState={busy:false,err:""};
+function refreshSugg(){
+  const pool=LIB.filter(r=>r.meal.includes(S.meal)).concat(S.saved.filter(r=>r.meal&&r.meal.includes(S.meal)&&!LIB.some(l=>l.id===r.id)));
+  const eaten=todayItems().map(i=>i.name), dt=dayTargets(), protLeft=Math.max(0,dt.p-sumItems(todayItems()).p);
+  const now=new Date(), day=now.getDay(), late=now.getHours()>=19;
+  sugg=pool.map(r=>{let s=Math.random()*1.5;const why=[];
+    const hits=onSale(r);
+    if(hits.length){s+=3+hits.length;why.push(hits.slice(0,2).map(h=>h.name+(h.price?" ("+h.price+")":"")).join(" and ")+" on special at Woolies")}
+    if(S.saved.some(x=>x.id===r.id)){s+=1.5;why.push("One of your saved favourites")}
+    if(eaten.includes(r.name))s-=4;
+    if(late&&r.min<=10){s+=1.5;why.push(`It's getting late. Ready in ${r.min} minutes`)}
+    if((day===0||day===6)&&(r.method==="tray"||r.method==="onepan")){s+=1;why.push("Weekend: cook once, eat it for a few days")}
+    if(protLeft>20&&S.meal!=="breakfast"&&r.macro[1]>=30){s+=1;why.push(`${Math.round(r.macro[1]*fitFactor(r))} g protein toward the ${Math.round(protLeft)} g you have left today`)}
+    if(S.salad&&r.salad)s+=1;
+    if((S.meal==="snack"||S.meal==="treat")&&r.macro[0]<=260)why.push(`Only ${r.macro[0]} kcal with ${r.macro[1]} g protein, so it fits your day`);
+    if(S.methods.includes(r.method))s+=1;
+    why.push(`${r.min} min, ${CLEAN[r.method]} to wash up`);
+    return {r,s,why:why.slice(0,3)}}).sort((a,b)=>b.s-a.s);
+  suggI=0;
+}
+function specialsPrompt(text,hasPhoto){
+  return `${hasPhoto?"The photo shows a page of":"Below is text copied from"} the Woolworths weekly specials catalogue (Marsfield NSW store). Extract the items on special that are useful for cooking simple healthy meals: meat, chicken, eggs, dairy, bread and wraps, rice, pasta, noodles, tinned beans, tinned tuna, vegetables, fruit, frozen veg, sauces and oils. Skip all seafood except tinned tuna, and skip alcohol, chips, lollies, soft drink, cleaning and toiletries. Reply with ONLY JSON:
+{"items":[{"name":"Chicken thigh fillets","price":"$11/kg","note":"Save $4"}]}`+(text?"\n\nCatalogue text:\n"+text.slice(0,20000):"");
+}
+async function parseSpecials(text,file){
+  let items=[];
+  specState={busy:true,err:""}; if(sheetMode==="specials")renderSheet();
+  try{
+    if(sample){
+      const opts={cache:false}; if(file)opts.images=[file];
+      const d=await sample.json(specialsPrompt(text,!!file),opts);
+      items=(d&&Array.isArray(d.items)?d.items:[]).map(x=>({name:String(x.name||"").trim(),price:String(x.price||"").trim(),note:String(x.note||"").trim()})).filter(x=>x.name);
+    }else{
+      items=String(text||"").split(/\n+/).map(l=>l.trim()).filter(l=>l.length>2).slice(0,60).map(l=>{const m=l.match(/\$\s?\d+(?:\.\d{2})?(?:\s*\/\s*\w+)?/);return {name:l.replace(m?m[0]:"","").replace(/[-–:|]+\s*$/,"").trim()||l,price:m?m[0].replace(/\s/g,""):"",note:""}});
+    }
+    if(!items.length)throw {code:"invalid_json"};
+    const wk=weekKey(), cur=S.specials&&S.specials.week===wk?S.specials.items:[];
+    const seen=new Set(cur.map(i=>i.name.toLowerCase()));
+    S.specials={week:wk,items:cur.concat(items.filter(i=>!seen.has(i.name.toLowerCase())))};
+    save(); refreshSugg(); quickPicks(); specState={busy:false,err:""}; toast(`Found ${items.length} item${items.length>1?"s":""} on special`);
+  }catch(e){specState={busy:false,err:e&&e.code==="invalid_json"?"I couldn't find any food specials in that. Try a clearer photo or paste more of the page.":aiErrCopy(e)||"Stopped."}}
+  if(sheetMode==="specials"&&!$("#sheet").hidden)renderSheet(); else render();
+}
+function renderSpecials(){
+  const sp=activeSpecials(), old=S.specials&&S.specials.items&&S.specials.items.length&&!sp.length;
+  $("#sheet").innerHTML=`<div class="sheet-bar"><button class="icon-btn" id="closeSheet" aria-label="Close">${icon("back",22)}</button><b>Woolworths Marsfield specials</b><span style="width:44px"></span></div>
+  <div class="wrap stack">
+    <div class="card stack">
+      <p>Specials change every <b>Wednesday</b>. This app can't read the Woolworths website by itself, so show me this week's once and I'll steer every suggestion towards what's cheap.</p>
+      <ol class="steps"><li><span>Open the catalogue and set your store to <b>Marsfield</b>: <a class="ext" href="https://www.woolworths.com.au/shop/catalogue" target="_blank" rel="noopener">woolworths.com.au/shop/catalogue</a></span></li>
+      <li><span>Screenshot a page and tap <b>Snap a page</b>, or copy the text and paste it below. Shelf tags snapped in store work too.</span></li></ol>
+    </div>
+    <button class="btn primary full" data-cam="specials" ${camOK&&!specState.busy?"":"disabled"}>${icon("camera",20)} Snap a page or shelf tag</button>
+    <div class="field"><label class="label" for="spText">Or paste specials</label><textarea id="spText" placeholder="Chicken thigh fillets $11/kg&#10;Sweet potato $2.50/kg"></textarea></div>
+    <button class="btn ghost full" id="spParse" ${specState.busy?"disabled":""}>Read pasted specials</button>
+    ${specState.busy?`<div class="status"><span class="spin"></span><span>Reading the specials…</span></div>`:""}
+    ${specState.err?`<div class="status err">${esc(specState.err)}</div>`:""}
+    ${old?`<div class="status err">Last week's specials have expired. Add this week's.</div>`:""}
+    ${sp.length?`<div class="card"><div class="row between"><h2>On special this week</h2><button class="btn ghost" id="spClear" style="min-height:36px;padding:6px 12px">Clear</button></div>
+      ${sp.map((s,i)=>`<div class="spec-item"><span>${esc(s.name)}${s.note?`<span class="small muted"> · ${esc(s.note)}</span>`:""}</span><b class="num">${esc(s.price)}</b><button class="del" data-spdel="${i}" aria-label="Remove ${esc(s.name)}" style="width:34px;height:34px;border-radius:10px;border:0;background:var(--sunk);display:grid;place-items:center">${icon("x",16)}</button></div>`).join("")}</div>`:""}
+  </div>`;
+}
+
+function sumItems(list){return list.reduce((a,i)=>({kcal:a.kcal+i.kcal,p:a.p+i.p,c:a.c+i.c,f:a.f+i.f}),{kcal:0,p:0,c:0,f:0})}
+function macrosFor(food,g){const m=g/100;return {kcal:Math.round(food[1]*m),p:+(food[2]*m).toFixed(1),c:+(food[3]*m).toFixed(1),f:+(food[4]*m).toFixed(1)}}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function frac(n){
+  const w=Math.floor(n+1e-9), r=n-w, opts=[[0,""],[.25,"¼"],[1/3,"⅓"],[.5,"½"],[2/3,"⅔"],[.75,"¾"],[1,""]];
+  let best=opts[0];for(const o of opts)if(Math.abs(r-o[0])<Math.abs(r-best[0]))best=o;
+  const whole=best[0]===1?w+1:w;
+  if(!whole&&!best[1])return "¼";
+  return (whole?whole:"")+(best[1]?(whole?" ":"")+best[1]:"");
+}
+function fmtQty(q,unit){
+  if(unit==="g"||unit==="ml"){let v=q>=50?Math.round(q/5)*5:Math.max(1,Math.round(q));
+    if(v>=1000)return (Math.round(v/100)/10)+(unit==="g"?" kg":" L");return v+" "+unit}
+  if(unit==="cup")return frac(q)+(q>1.1?" cups":" cup");
+  if(unit==="tbsp"||unit==="tsp")return frac(q)+" "+unit;
+  if(unit==="whole")return q<1?frac(q):String(Math.round(q*2)/2).replace(".5"," ½");
+  if(unit.includes(":")){const [kind,size]=unit.split(":");return frac(q)+" "+kind+(q>1.1?"s":"")+" ("+size+")"}
+  return frac(q)+" "+unit;
+}
+function shopQty(q,unit){
+  if(unit.includes(":")||unit==="whole"){const n=Math.ceil(q-0.01);
+    const used=Math.abs(n-q)>0.05?`, use ${frac(q)}`:"";
+    return unit==="whole"?n+(used?" ("+used.slice(2)+")":""):n+" "+unit.split(":")[0]+(n>1?"s":"")+" ("+unit.split(":")[1]+used+")"}
+  return fmtQty(q,unit);
+}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2200)}
+function icon(name,s=20){
+  const p={
+   x:'<path d="M6 6l12 12M18 6 6 18"/>',
+   heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+   dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
+   cart:'<path d="M4 6h16l-1.5 9h-13z"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16" cy="19.5" r="1.3"/>',
+   play:'<path d="M8 5l11 7-11 7z"/>',
+   clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+   chev:'<path d="M6 9l6 6 6-6"/>',
+   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
+   back:'<path d="M15 18l-6-6 6-6"/>',
+   next:'<path d="M9 6l6 6-6 6"/>',
+   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+   scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h8M8 12h8M8 15h5"/>',
+   search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
+   plus:'<path d="M12 5v14M5 12h14"/>'
+  }[name];
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+
+/* ---------- targets ---------- */
+function targets(){
+  const pr=S.profile;
+  if(!pr||!pr.weight||!pr.height||!pr.age)return {set:false,day:null,meal:500,protein:35};
+  const w=+pr.weight,h=+pr.height,a=+pr.age;
+  const bmr=10*w+6.25*h-5*a+(pr.sex==="male"?5:-161);
+  const tdee=bmr*(+pr.activity||1.375);
+  const cut=pr.pace==="steady"?0.8:0.85;
+  const floor=pr.sex==="male"?1500:1200;
+  const day=Math.max(floor,Math.round(tdee*cut/10)*10);
+  const meal=Math.round(day*0.9/3/10)*10;
+  const protein=Math.round(Math.min(w*1.6,160)/3);
+  return {set:true,tdee:Math.round(tdee),day,meal,protein};
+}
+function fitFactor(r){
+  const t=targets();
+  if(!S.fit||!t.set||!r.macro||!r.macro[0])return 1;
+  if(r.meal&&r.meal.every(m=>m==="snack"||m==="treat"))return 1;
+  return clamp(t.meal/r.macro[0],0.75,1.35);
+}
+function dayTargets(){
+  const t=targets(); const kcal=t.set?t.day:1800; const p=t.set?t.protein*3:110;
+  const f=Math.round(kcal*0.28/9); const c=Math.max(50,Math.round((kcal-p*4-f*9)/4));
+  return {set:t.set,kcal,p,c,f};
+}
+
+/* ---------- picking ---------- */
+function filtered(){
+  return LIB.filter(r=>r.meal.includes(S.meal)
+    &&(!S.methods.length||S.methods.includes(r.method))
+    &&(!S.salad||r.salad));
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function quickPicks(){let pool=filtered();if(!pool.length)pool=LIB.filter(r=>r.meal.includes(S.meal));results=shuffle(pool).sort((a,b)=>onSale(b).length-onSale(a).length).slice(0,3)}
+function justPick(){const s=sugg[suggI%Math.max(1,sugg.length)];if(s)openSheet(s.r)}
+
+/* ---------- AI ---------- */
+async function initAI(){
+  try{ if(window.claude&&window.claude.use){ sample=await window.claude.use("sample"); } }catch(e){sample=null}
+  if(sample){ try{ const lim=await sample.limits(); camOK=!!(lim&&lim.images); }catch(e){camOK=false} }
+  sampleChecked=true; render();
+}
+function buildPrompt(){
+  const t0=targets(); const m=S.meal; const small=m==="snack"||m==="treat";
+  const t={meal:small?220:t0.meal,protein:small?12:t0.protein};
+  const kind=m==="treat"?"sweet treat (dessert)":m;
+  const extra=m==="treat"?"These are SWEET TREATS: they must genuinely satisfy a sweet craving (chocolatey, fruity, creamy or warm and gooey) while being lighter than a normal dessert, with some protein built in (Greek yoghurt, protein powder, eggs, nuts). Mug cakes, freezer treats and no-bake ideas are ideal. The carb/protein/fat rule still applies loosely.\n":m==="snack"?"These are SNACKS: small, grab-and-go, filling (protein or fibre), ideally packable for work or uni.\n":"";
+  const methods=S.methods.length?S.methods.map(k=>METHODS[k]).join(" or "):"no cook, microwave, one pan or tray bake (pick the easiest)";
+  const plate=["c","p","f"].map(k=>`${ROLES[k]}: ${S.plate[k]==="Any"?"your choice":S.plate[k]}`).join("; ");
+  return `You are a friendly Australian dietitian who cooks for people with ADHD. Create 3 different ${kind} recipes for weight loss.
+${extra}
+Every recipe must:
+- Be built from one clear base carb, one main protein and one healthy fat, plus veg.
+- Target about ${t.meal} kcal and at least ${t.protein} g protein for ONE serve. Quantities are for ONE serve.
+- Be genuinely tasty (salt, acid, crunch, something saucy) but low fuss: at most 4 short steps, at most 15 minutes hands-on, one bowl/pan/tray, minimal chopping.
+- Use shortcuts from Coles/Woolworths: BBQ chicken, microwave rice or grain pouches, tinned beans/lentils, jars of salsa or pesto, pre-shredded cheese, frozen veg.
+- NO seafood of any kind (no fish, prawns, salmon, calamari). The only exception is tinned tuna.
+- Use veg that keep for a week or more: frozen veg, cabbage, carrot, onion, capsicum, sweet potato, potato, cherry tomatoes, baby cucumber, tinned or jarred veg. Avoid lettuce, fresh herbs and bagged leaves.
+- Cooking style: ${methods}.
+${S.salad?"- Make them salads or salad bowls. The person loves balsamic dressing, so use it.\n":"- If one works as a salad, use a balsamic dressing (the person loves it).\n"}- Plate preferences. ${plate}.
+${activeSpecials().length?`- These are on special at Woolworths Marsfield this week: ${activeSpecials().slice(0,40).map(s=>s.name+(s.price?" "+s.price:"")).join("; ")}. Build at least 2 of the 3 meals around these specials to save money.\n`:""}${S.note.trim()?`- The person says: "${S.note.trim().slice(0,400)}". Use what they have where sensible.\n`:""}- Australian names (capsicum, spring onion, tinned, coriander) and Australian metric units only: g, ml, cup (250 ml), tbsp (20 ml), tsp (5 ml), whole, can, pouch.
+
+Reply with ONLY JSON in this exact shape:
+{"meals":[{"name":"Short tasty name","method":"nocook|microwave|onepan|tray","minutes":10,"salad":true,"plate":["base carb","protein","fat"],"macro":{"kcal":520,"protein":40,"carbs":45,"fat":18},"keeps":"Fridge, 3 days","ingredients":[{"item":"Chickpeas, drained","qty":0.5,"unit":"can","size":"400 g","aisle":"Fruit & veg|Meat & deli|Dairy & eggs|Bakery|Pantry|Freezer","role":"carb|protein|fat|veg|flavour"}],"steps":["Step one.","Step two."]}]}`;
+}
+const AISLE_REV={"fruit & veg":"F","meat & deli":"M","dairy & eggs":"D","bakery":"B","pantry":"P","freezer":"Z"};
+const ROLE_REV={carb:"c",protein:"p",fat:"f",veg:"v",flavour:"x",flavor:"x"};
+function normalise(m,i){
+  const okU=["g","ml","cup","tbsp","tsp","whole","can","pouch"];
+  const ing=(Array.isArray(m.ingredients)?m.ingredients:[]).map(g=>{
+    let u=String(g.unit||"whole").toLowerCase().replace(/s$/,""); if(u==="cups")u="cup"; if(!okU.includes(u))u="whole";
+    if((u==="can"||u==="pouch"))u=u+":"+(g.size||(u==="can"?"400 g":"250 g"));
+    return [String(g.item||"Ingredient"),Math.max(0.01,+g.qty||1),u,AISLE_REV[String(g.aisle||"").toLowerCase()]||"P",ROLE_REV[String(g.role||"").toLowerCase()]||"v"];
+  });
+  const mac=m.macro||{};
+  const meth=METHODS[m.method]?m.method:"onepan";
+  return {id:"ai"+Date.now()+i,ai:true,name:String(m.name||"Easy plate"),meal:[S.meal],min:+m.minutes||10,method:meth,salad:!!m.salad,
+    plate:Array.isArray(m.plate)?m.plate.slice(0,3).map(String):["","",""],macro:[+mac.kcal||0,+mac.protein||0,+mac.carbs||0,+mac.fat||0],
+    keeps:String(m.keeps||""),ing,steps:(Array.isArray(m.steps)?m.steps:[]).map(String).slice(0,6)};
+}
+function aiErrCopy(e){
+  const c=e&&e.code;
+  const copy={cancelled:"",not_granted:"AI is switched off for this page. Quick picks and the food search still work.",rate_limited:"You've hit a usage limit for now. Try again a bit later.",invalid_json:"That came back scrambled. Try again.",refused:"Couldn't do that one. Try a different photo or note.",session_expired:"Sign in to Claude again to use AI.",image_rejected:"That photo couldn't be read. Try a clearer JPG or PNG.",images_unavailable:"Photos can't be sent from this view. Open the page in Claude on your phone."};
+  if(c==="not_granted"||c==="sampling_disabled"){sample=null;camOK=false}
+  if(c==="images_unavailable")camOK=false;
+  return c in copy?copy[c]:"Something went wrong reaching Claude. Try again.";
+}
+async function generateAI(file){
+  if(!sample||aiState.busy)return;
+  aiState={busy:true,msg:file?"Looking in your fridge…":"Thinking up three easy plates…",err:"",spotted:[]}; render();
+  ctl=new AbortController();
+  let prompt=buildPrompt(), opts={cache:false,signal:ctl.signal};
+  if(file){
+    prompt+=`\n\nThe attached photo shows the person's fridge, freezer or pantry. Build the meals mainly from what you can see (they may need 1 or 2 cheap extras, say which). Also add a top-level "spotted" array listing the useful ingredients you can see, e.g. {"spotted":["eggs","carrots"],"meals":[...]}.`;
+    opts.images=[file];
+  }
+  try{
+    const data=await sample.json(prompt,Object.assign(opts,{onText:({text})=>{
+      const n=(text.match(/"name"/g)||[]).length; aiState.msg=n?`Writing recipe ${Math.min(n,3)} of 3…`:"Thinking up three easy plates…"; const el=$("#aiMsg"); if(el)el.textContent=aiState.msg;}}));
+    const meals=(data&&Array.isArray(data.meals)?data.meals:[]).filter(m=>m&&m.ingredients&&m.steps).map(normalise).filter(r=>r.ing.length&&r.steps.length);
+    if(!meals.length)throw {code:"invalid_json"};
+    results=meals; aiState={busy:false,msg:"",err:"",spotted:Array.isArray(data.spotted)?data.spotted.map(String).slice(0,20):[]};
+  }catch(e){
+    aiState={busy:false,msg:"",err:aiErrCopy(e),spotted:[]};
+  }
+  render(); const h=$("#results"); if(h)h.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- views ---------- */
+function mealCard(r){
+  const t=targets(), f=fitFactor(r), kcal=Math.round(r.macro[0]*f);
+  return `<button class="meal meal-vis" data-open="${esc(r.id)}">${plateHTML(r,72)}<div class="meal-body">
+    <div class="meal-top"><div class="stack" style="gap:6px"><h3>${esc(r.name)}</h3>
+      <div class="tags"><span class="tag">${icon("clock",12)} ${r.min} min</span><span class="tag">${METHODS[r.method]}</span><span class="tag">${CLEAN[r.method]}</span>${r.salad?'<span class="tag">Salad</span>':""}${onSale(r).length?'<span class="tag sale">On special</span>':""}${r.ai?'<span class="tag ai">AI</span>':""}</div></div>
+      <div class="kcal num">${kcal}<small>kcal${t.set&&S.fit?" · sized":""}</small></div></div>
+    <p class="small muted">${r.plate.filter(Boolean).map(esc).join(" · ")}</p></div></button>`;
+}
+function chip(group,val,pressed,extra=""){return `<button class="chip" data-${group}="${esc(val)}" aria-pressed="${pressed}">${extra}${esc(val)}</button>`}
+
+function viewHome(){
+  if(S.cookView==="results")return viewResults();
+  const s=sugg[suggI%Math.max(1,sugg.length)];
+  const greet={breakfast:"What's for brekkie?",lunch:"What's for lunch?",dinner:"What's for dinner?",snack:"Snack time?",treat:"Something sweet?"}[S.meal]||"What's for dinner?";
+  let card="";
+  if(s){const r=s.r, why=s.why.length>1?s.why[0]:"Easy, tasty and fits your goals.";
+    card=`<div class="card suggest" style="margin-top:16px">
+      <span class="label">My pick for you</span>
+      <h2 class="pick-name">${esc(r.name)}</h2>
+      <div class="plate-row-vis">${plateHTML(r,124)}${plateLegend(r)}</div>
+      <p class="muted num">${r.min} min · ${CLEAN[r.method]} · ${Math.round(r.macro[0]*fitFactor(r))} kcal</p>
+      <p>${esc(why)}</p>
+      <button class="btn accent full" data-open="${esc(r.id)}">Let's cook this</button>
+      <div class="btn-row"><button class="btn ghost" id="nextSugg">Something else</button><button class="btn ghost" id="helpChoose">Help me choose</button></div>
+    </div>`}
+  return `<header class="top"><div class="logo">${logo()}<b>Base Plate</b></div></header>
+  <h1 style="margin-top:10px">${greet}</h1>
+  ${card}
+  ${S.saved.length?`<button class="linkish" data-tab="me">${icon("heart",18)} Your saved meals (${S.saved.length})</button>`:""}`;
+}
+function viewResults(){
+  const n=S.people*S.days;
+  return `<header class="top"><button class="btn ghost" id="restart" style="min-height:40px;padding:8px 14px">${icon("back",18)} Start again</button></header>
+  <h1 id="results" style="margin-top:10px">${results[0]&&results[0].ai?"Fresh ideas for you":"Pick one"}</h1>
+  <p class="muted" style="margin-top:6px">Makes ${n} serve${n>1?"s":""}. Tap one to see it.</p>
+  ${aiState.busy?`<div class="status" style="margin-top:12px"><span class="spin"></span><span id="aiMsg">${esc(aiState.msg)}</span><button class="btn ghost" id="stopAI" style="margin-left:auto;min-height:36px;padding:6px 12px">Stop</button></div>`:""}
+  ${aiState.err?`<div class="status err" style="margin-top:12px">${esc(aiState.err)}</div>`:""}
+  ${aiState.spotted&&aiState.spotted.length?`<p class="small muted" style="margin-top:12px">I spotted: ${aiState.spotted.map(esc).join(", ")}</p>`:""}
+  <div class="list" style="margin-top:14px">${results.map(mealCard).join("")}</div>
+  <div class="stack" style="margin-top:18px">
+    ${sample?`<button class="btn ghost full" id="ai" ${aiState.busy?"disabled":""}>${icon("spark",18)} None of these? Make new ones</button>`:""}
+    ${camOK?`<button class="btn ghost full" data-cam="fridge" ${aiState.busy?"disabled":""}>${icon("camera",18)} Use what's in my fridge</button>`:""}
+  </div>`;
+}
+
+function viewTrack(){
+  const dt=dayTargets(), items=todayItems(), tot=sumItems(items);
+  const left=dt.kcal-tot.kcal, pct=Math.min(1,tot.kcal/dt.kcal), R=56, C=2*Math.PI*R;
+  const row=(k,lab,v,t)=>`<div class="mrow"><p class="top num"><span class="${k}">${lab}</span><span>${Math.round(v)} / ${t} g</span></p><div class="mbar"><i class="bg-${k}" style="width:${Math.min(100,v/t*100)}%"></i></div></div>`;
+  const groups=MEALS.map(m=>[m,items.filter(i=>i.meal===m)]).filter(g=>g[1].length);
+  return `<header class="top"><h1>Today</h1><span class="small muted">${new Date().toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})}</span></header>
+  <div class="card" style="margin-top:12px">
+    <div class="ring-wrap">
+      <div class="ring"><svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--sunk)" stroke-width="12"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="${left<0?"var(--protein)":"var(--accent)"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg>
+        <div class="mid"><b class="num">${Math.abs(Math.round(left))}</b><span class="small muted">kcal ${left<0?"over":"left"}</span></div></div>
+      <div class="mrows">${row("p","Protein",tot.p,dt.p)}${row("c","Carbs",tot.c,dt.c)}${row("f","Fat",tot.f,dt.f)}</div>
+    </div>
+  </div>
+  <button class="btn accent full" id="addFood" style="margin-top:14px">${icon("plus",20)} Add food</button>
+  ${groups.length?`<div class="section-head"><h2>Eaten today</h2></div><div class="card stack" style="gap:8px">${groups.map(([m,list])=>{const s=sumItems(list);return `<div class="log-group"><h3><span>${m}</span><span class="num">${Math.round(s.kcal)} kcal</span></h3>${list.map(i=>`<div class="logitem"><span class="av" aria-hidden="true">${em(i.name)}</span><div><div class="nm">${esc(i.name)}</div><div class="mm">${i.grams?Math.round(i.grams)+" g · ":""}P ${Math.round(i.p)} · C ${Math.round(i.c)} · F ${Math.round(i.f)}</div></div><b class="num">${Math.round(i.kcal)}</b><button class="del" data-del="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">${icon("x",16)}</button></div>`).join("")}</div>`}).join("")}</div>`
+   :`<p class="muted small" style="margin-top:16px;text-align:center">Nothing logged yet. Tap <b>Add food</b>, or log a meal when you finish cooking.</p>`}`;
+}
+
+function viewShop(){
+  const items=S.shop;
+  if(!items.length)return `<header class="top"><h1>Shopping list</h1></header>${specBtn()}
+    <div class="card empty">${icon("cart",40)}<h3>Nothing on the list yet</h3><p class="muted small">Open any recipe and tap <b>Add to list</b>. Amounts are already scaled for your people and prep days.</p><button class="btn primary" data-tab="cook">Find a meal</button></div>${keepCard()}`;
+  const groups=AISLE_ORDER.map(a=>[a,items.filter(i=>i.aisle===a)]).filter(g=>g[1].length);
+  const left=items.filter(i=>!i.done).length;
+  return `<header class="top"><h1>Shopping list</h1><span class="small muted num">${left} left</span></header>${specBtn()}
+  <div class="row" style="margin:10px 0 14px"><button class="btn ghost" id="copyList">${icon("copy",18)} Copy</button><button class="btn ghost" id="clearDone">Clear ticked</button><button class="btn ghost" id="clearAll">Clear all</button></div>
+  <div class="stack">${groups.map(([a,list])=>`<div class="card aisle"><h3>${AISLES[a]}</h3>${list.map(i=>`<label class="ing ${i.done?"done":""}"><input type="checkbox" data-shop="${esc(i.key)}" ${i.done?"checked":""}><span class="av" aria-hidden="true">${em(i.item)}</span><span class="q">${esc(shopQty(i.qty,i.unit))}</span><span class="n">${esc(i.item)}</span></label>`).join("")}</div>`).join("")}</div>
+  ${keepCard()}`;
+}
+function keepCard(){return `<details class="build" style="margin-top:22px"><summary>Veg that won't go sad <span class="chev">${icon("chev")}</span></summary><div class="inner"><div class="keep">${KEEPERS.map(k=>`<span>${esc(k[0])}</span><span>${esc(k[1])}</span>`).join("")}</div></div></details>`}
+function specBtn(){const n=activeSpecials().length;return `<button class="card spec-btn" id="openSpecials" style="margin:12px 0"><div><span class="label">Woolworths Marsfield</span><div style="font-weight:600">${n?`${n} specials this week`:"Add this week's specials"}</div></div>${icon("next",20)}</button>`}
+
+function viewMe(){
+  const t=targets();
+  return `<header class="top"><h1>Me</h1></header>
+  <div class="card stack" style="margin-top:12px">
+   ${t.set?`<span class="label">Your portions</span><div class="row between"><div><div class="big-num num">${t.meal}</div><span class="small muted">kcal per meal</span></div><div><div class="big-num num">${t.protein} g</div><span class="small muted">protein per meal</span></div></div><button class="btn ghost full" id="portionFlow">Update my numbers</button>`
+   :`<h2>Size meals for you</h2><p class="muted">Answer 6 quick questions and every recipe gets the right portion for weight loss.</p><button class="btn accent full" id="portionFlow">Let's do it</button>`}
+  </div>
+  <div class="section-head"><h2>Saved meals</h2></div>
+  ${S.saved.length?`<div class="list">${S.saved.map(mealCard).join("")}</div>`:`<p class="small muted">Tap the heart on a recipe you liked and it lands here.</p>`}
+  <details class="build" style="margin-top:22px"><summary>Portion guide using your hand <span class="chev">${icon("chev")}</span></summary><div class="inner"><div class="hands">
+    <div><span class="label p">Protein</span><b>✋ 1 palm</b></div><div><span class="label c">Carb</span><b>🤲 1 cupped hand</b></div>
+    <div><span class="label f">Fat</span><b>👍 1 thumb</b></div><div><span class="label v">Veg</span><b>✊✊ 2 fists</b></div></div></div></details>
+  <p class="small muted" style="margin-top:16px">Numbers are estimates, not medical advice.</p>`;
+}
+
+function logo(){return `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/><path d="M17 17 L17 4 A13 13 0 0 1 28.3 23.5 Z" fill="var(--carb)"/><path d="M17 17 L28.3 23.5 A13 13 0 0 1 5.7 23.5 Z" fill="var(--protein)"/><path d="M17 17 L5.7 23.5 A13 13 0 0 1 17 4 Z" fill="var(--fat)"/><circle cx="17" cy="17" r="5" fill="var(--surface)"/></svg>`}
+
+function render(){
+  const v={cook:viewHome,macros:viewTrack,shop:viewShop,saved:viewMe,me:viewMe}[S.tab]||viewHome;
+  $("#app").innerHTML=`<main class="wrap">${v()}</main>`;
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
+  const left=S.shop.filter(i=>!i.done).length, bd=$("#shopBadge"); bd.hidden=!left; bd.textContent=left;
+}
+
+/* ---------- recipe sheet ---------- */
+function findRecipe(id){return results.find(r=>r.id===id)||S.saved.find(r=>r.id===id)||LIB.find(r=>r.id===id)}
+function openSheet(r){sheetMode="recipe";openRecipe=r;renderSheet();$("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden"}
+function closeSheet(){if(photo&&photo.ctl)photo.ctl.abort();$("#sheet").hidden=true;openRecipe=null;calc=null;photo=null;document.body.style.overflow="";render()}
+function showSheet(mode){sheetMode=mode;renderSheet();$("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden"}
+function renderSheet(){
+  if(sheetMode==="calc")return renderCalc();
+  if(sheetMode==="photo")return renderPhoto();
+  if(sheetMode==="specials")return renderSpecials();
+  if(sheetMode==="flow")return renderFlow();
+  const r=openRecipe; if(!r)return;
+  const t=targets(), f=fitFactor(r), serves=S.people*S.days, mult=serves*f;
+  const [kcal,pr,cb,ft]=r.macro.map(x=>Math.round(x*f)); const tot=Math.max(1,pr*4+cb*4+ft*9);
+  const saved=S.saved.some(s=>s.id===r.id), hits=onSale(r);
+  $("#sheet").innerHTML=`
+  <div class="sheet-bar"><button class="icon-btn" id="closeSheet" aria-label="Close">${icon("back",22)}</button><span></span>
+    <button class="icon-btn" id="saveBtn" aria-pressed="${saved}" aria-label="${saved?"Remove from saved":"Save meal"}">${icon("heart",22)}</button></div>
+  <div class="wrap stack">
+    <div class="stack" style="gap:6px"><h1 style="font-size:1.7rem">${esc(r.name)}</h1>
+      <p class="muted num">${r.min} min · ${CLEAN[r.method]} · ${kcal} kcal · ${pr} g protein</p>
+      ${hits.length?`<p class="small" style="color:var(--fat);font-weight:600">${hits.map(h=>esc(h.name)+(h.price?" "+esc(h.price):"")).join(", ")} on special this week</p>`:""}</div>
+    <div class="card plate-row-vis">${plateHTML(r,124)}${plateLegend(r)}</div>
+    <div class="card">
+      <div class="row between"><h2>You'll need</h2>
+        <div class="stepper" role="group" aria-label="Serves"><button data-sstep="people|-1" aria-label="Fewer serves">−</button><output class="num">${serves}</output><button data-sstep="people|1" aria-label="More serves">+</button></div></div>
+      <p class="small muted" style="margin:4px 0 6px">For ${serves} serve${serves>1?"s":""}</p>
+      ${r.ing.map(i=>`<div class="ing"><span class="av" aria-hidden="true">${em(i[0])}</span><span class="q">${esc(fmtQty(i[1]*mult,i[2]))}</span><span class="n">${esc(i[0])}</span></div>`).join("")}
+    </div>
+    <details class="build"><summary>Nutrition per serve <span class="chev">${icon("chev")}</span></summary><div class="inner">
+      <div class="macro-legend num"><div><b>${kcal}</b><span>kcal</span></div><div><b class="p">${pr}g</b><span>Protein</span></div><div><b class="c">${cb}g</b><span>Carbs</span></div><div><b class="f">${ft}g</b><span>Fat</span></div></div>
+      <div class="macro-bar" aria-hidden="true"><i class="bg-p" style="width:${pr*4/tot*100}%"></i><i class="bg-c" style="width:${cb*4/tot*100}%"></i><i class="bg-f" style="width:${ft*9/tot*100}%"></i></div>
+      ${t.set&&S.fit&&Math.abs(f-1)>0.02?`<p class="small muted">Sized ${f>1?"up":"down"} to your ${t.meal} kcal meal target.</p>`:""}
+      ${r.keeps?`<p class="small muted">Keeps: ${esc(r.keeps)}</p>`:""}</div></details>
+  </div>
+  <div class="sheet-foot"><div class="in"><button class="btn ghost" id="addShop">${icon("cart",18)} Add to list</button><button class="btn accent" id="startCook">${icon("play",18)} Start cooking</button></div></div>`;
+}
+function addToShop(r){
+  const mult=S.people*S.days*fitFactor(r);
+  for(const i of r.ing){
+    const key=(i[0].toLowerCase().split(",")[0].trim())+"|"+i[2];
+    const ex=S.shop.find(s=>s.key===key);
+    if(ex){ex.qty+=i[1]*mult;ex.done=false}
+    else S.shop.push({key,item:i[0].split(",")[0],qty:i[1]*mult,unit:i[2],aisle:i[3],done:false});
+  }
+  save(); toast(`Added ${r.ing.length} items for ${S.people*S.days} portion${S.people*S.days>1?"s":""}`); render();
+}
+
+/* ---------- food pictures ---------- */
+const EMO=[[/peanut butter/,"🥜"],[/sauce|vinegar|soy|vegetable oil|sesame oil/,"🍶"],[/sweet potato/,"🍠"],[/corn thins/,"🍘"],[/protein powder/,"🥤"],[/chickpea|bean|lentil|edamame/,"🫘"],[/chicken/,"🍗"],[/beef|mince|steak/,"🥩"],[/pork/,"🥓"],[/turkey/,"🦃"],[/tuna/,"🐟"],[/egg/,"🥚"],[/tofu/,"🥡"],
+ [/halloumi|feta|cheese/,"🧀"],[/yoghurt|milk|sour cream/,"🥛"],[/rice/,"🍚"],[/pasta/,"🍝"],[/noodle/,"🍜"],[/wrap|tortilla/,"🌯"],[/pita/,"🥙"],[/bread/,"🍞"],[/oats|granola/,"🥣"],[/flour/,"🌾"],[/potato|chip/,"🥔"],
+ [/corn/,"🌽"],[/cabbage|lettuce|spinach/,"🥬"],[/carrot/,"🥕"],[/tomato|salsa/,"🍅"],[/cucumber/,"🥒"],[/onion/,"🧅"],[/capsicum/,"🫑"],[/broccoli|veg/,"🥦"],[/avocado/,"🥑"],[/olive/,"🫒"],[/almond|nut/,"🥜"],
+ [/pesto|basil|herb/,"🌿"],[/sesame|seed/,"🌰"],[/honey/,"🍯"],[/chocolate|cocoa/,"🍫"],[/banana/,"🍌"],[/apple/,"🍎"],[/berr/,"🫐"],[/garlic/,"🧄"],[/butter/,"🧈"],[/mayo/,"🥫"],[/balsamic|vinegar|soy|sauce|oil/,"🍶"],[/salt|pepper|paprika|cinnamon|seasoning|spice/,"🧂"]];
+function em(name){const n=String(name).toLowerCase();for(const [re,e] of EMO)if(re.test(n))return e;return "🍽️"}
+function roleEmo(r,k,n){return [...new Set((r.ing||[]).filter(i=>i[4]===k).map(i=>em(i[0])))].slice(0,n)}
+function plateHTML(r,size){
+  const c=roleEmo(r,"c",2), p=roleEmo(r,"p",2), v=roleEmo(r,"v",2), f=roleEmo(r,"f",1), x=roleEmo(r,"x",2);
+  const x2=x.filter(e=>e!=="🧂"&&e!=="🍶"), veg=(v.length?v:x2.length?x2:["🌿"]).join(""), carb=(c.length?c:["🍽️"]).join(""), prot=(p.length?p:c).join("");
+  return `<div class="plate" style="--s:${size}px" role="img" aria-label="${esc("Plate with "+(r.plate||[]).filter(Boolean).join(", "))}"><span class="pv">${veg}</span><span class="pp">${prot}</span><span class="pc">${carb}</span>${f.length?`<span class="pf">${f[0]}</span>`:""}</div>`;
+}
+function plateLegend(r){
+  const rows=[["c","Carb",r.plate[0]],["p","Protein",r.plate[1]],["f","Fat",r.plate[2]]];
+  if((r.ing||[]).some(i=>i[4]==="v"))rows.push(["v","Veg","The big half of the plate"]);
+  return `<div class="plate-key">${rows.map(([k,l,v])=>`<div><span class="dot bg-${k}"></span><b>${l}</b><span>${esc(v||"")}</span></div>`).join("")}</div>`;
+}
+function stepEmo(st,r){const t=st.toLowerCase();return [...new Set(r.ing.filter(i=>ingKeys(i[0]).some(k=>t.includes(k))).map(i=>em(i[0])))].slice(0,4)}
+
+/* ---------- one-question-at-a-time flows ---------- */
+let flow=null;
+function startFlow(f){flow=Object.assign({i:0,ans:{}},f);showSheet("flow")}
+function renderFlow(){
+  const st=flow.steps[flow.i], v=flow.ans[st.key];
+  $("#sheet").innerHTML=`<div class="sheet-bar"><button class="icon-btn" id="flowBack" aria-label="Back">${icon("back",22)}</button><div class="fdots">${flow.steps.length>1?flow.steps.map((_,i)=>`<i class="${i<=flow.i?"on":""}"></i>`).join(""):""}</div><button class="icon-btn" id="closeSheet" aria-label="Close">${icon("x",22)}</button></div>
+  <div class="wrap stack" style="gap:18px;padding-top:12px">
+    ${st.emo?`<div class="q-emo" aria-hidden="true">${st.emo}</div>`:""}<h1>${esc(st.q)}</h1>${st.sub?`<p class="muted" style="margin-top:-8px">${esc(st.sub)}</p>`:""}
+    ${st.options?`<div class="opts">${st.options.map(o=>`<button class="opt" data-fopt="${esc(o[0])}" aria-pressed="${v===o[0]}">${o[3]?`<span class="opt-emo" aria-hidden="true">${o[3]}</span>`:""}<div class="opt-txt"><b>${esc(o[1])}</b>${o[2]?`<small>${esc(o[2])}</small>`:""}</div></button>`).join("")}</div>`
+    :`<div class="num-in"><input id="flowNum" type="number" inputmode="decimal" min="${st.min}" max="${st.max}" placeholder="${st.ph}" value="${esc(v??"")}" aria-label="${esc(st.q)}"><span class="muted">${esc(st.unit)}</span></div><button class="btn accent full" id="flowNext">Next</button>`}
+  </div>`;
+  const inp=$("#flowNum"); if(inp)setTimeout(()=>inp.focus(),50);
+}
+function flowAdvance(){if(flow.i<flow.steps.length-1){flow.i++;renderSheet();$("#sheet").scrollTop=0}else{const f=flow;flow=null;closeSheet();f.onDone(f.ans)}}
+function cookFlow(){startFlow({steps:[
+  {key:"meal",q:"What are you after?",options:[["breakfast","Brekkie","","🍳"],["lunch","Lunch","","🥗"],["dinner","Dinner","","🍲"],["snack","A snack","","🍎"],["treat","Something sweet","","🍫"]]},
+  {key:"effort",q:"How much effort have you got?",options:[["nocook","Barely any","No cooking at all","🥗"],["microwave","A little","Microwave only","⏱️"],["onepan","Some","One pan on the stove","🍳"],["tray","Let the oven do it","Tray bake, mostly hands-off","🔥"],["any","Don't mind","","🤷"]]},
+  {key:"serves",q:"How many serves?",options:[["1","Just me","","🙋"],["2","Two people","","👫"],["4","Four people","","👨‍👩‍👧‍👦"],["5","Meal prep for the week","5 serves to pack up","🍱"]]}],
+  onDone:a=>{S.meal=a.meal;S.methods=a.effort==="any"?[]:[a.effort];S.salad=false;S.people=+a.serves;S.days=1;S.cookView="results";aiState.err="";aiState.spotted=[];quickPicks();refreshSugg();save();render();window.scrollTo(0,0)}})}
+function portionFlow(){const p=S.profile||{};startFlow({ans:{sex:p.sex,age:p.age,height:p.height,weight:p.weight,activity:p.activity,pace:p.pace},steps:[
+  {key:"sex",q:"Which body should I calculate for?",sub:"The calorie formula is a little different for each.",options:[["female","Female"],["male","Male"]]},
+  {key:"age",emo:"🎂",q:"How old are you?",min:16,max:100,ph:"30",unit:"years"},
+  {key:"height",emo:"📏",q:"How tall are you?",min:120,max:230,ph:"170",unit:"cm"},
+  {key:"weight",emo:"⚖️",q:"What do you weigh now?",min:35,max:300,ph:"80",unit:"kg"},
+  {key:"activity",q:"How active is a normal week?",options:[["1.2","Mostly sitting","","🛋️"],["1.375","A bit","Walks, on my feet some","🚶"],["1.55","Fairly","Exercise 3–4 times a week","🏃"],["1.725","Very active","","🏋️"]]},
+  {key:"pace",q:"How fast do you want to go?",options:[["gentle","Gentle","Easier to stick to","🐢"],["steady","Steady","A bit faster, a bit hungrier","🐇"]]}],
+  onDone:a=>{S.profile=a;S.fit=true;save();refreshSugg();render();const t=targets();toast(t.set?`Done: about ${t.meal} kcal per meal`:"Something was missing. Try again.")}})}
+function addFoodFlow(){startFlow({steps:[{key:"how",q:"How do you want to add it?",options:[["search","Search and weigh it","Pick a food, enter the grams","⚖️"]].concat(camOK?[["meal","Snap my plate","I'll estimate it from a photo","📸"],["label","Scan a label","Read the nutrition panel","🏷️"]]:[])}],
+  onDone:a=>{if(a.how==="search")openCalc();else pickPhoto(a.how)}})}
+
+/* ---------- macro calculator ---------- */
+function openCalc(pre){calc=Object.assign({q:"",idx:null,custom:null,grams:100,meal:mealNow()},pre||{});showSheet("calc")}
+function calcFood(){
+  if(calc.custom){const c=calc.custom;return [c.name||"Custom food",+c.kcal||0,+c.p||0,+c.c||0,+c.f||0,+c.serving>0?[["1 serve",+c.serving]]:[]]}
+  return calc.idx!=null?FOODS[calc.idx]:null;
+}
+function foodMatches(){
+  const q=calc.q.trim().toLowerCase(), list=FOODS.map((f,i)=>[f,i]);
+  return (q?list.filter(([f])=>q.split(/\s+/).every(w=>f[0].toLowerCase().includes(w))):list).slice(0,q?25:12);
+}
+function resultsHTML(){
+  const m=foodMatches();
+  return m.length?m.map(([f,i])=>`<button data-food="${i}"><span>${em(f[0])}&nbsp; ${esc(f[0])}</span><span>${f[1]} kcal · ${f[2]}g P /100g</span></button>`).join("")
+    :`<p class="small muted" style="padding:12px 0">No match. Add it as a custom food, or scan its label.</p>`;
+}
+function liveHTML(){
+  const f=calcFood(); if(!f)return ""; const m=macrosFor(f,+calc.grams||0), dt=dayTargets();
+  return `<div class="macro-legend num"><div><b>${m.kcal}</b><span>kcal</span></div><div><b class="p">${m.p}g</b><span>Protein</span></div><div><b class="c">${m.c}g</b><span>Carbs</span></div><div><b class="f">${m.f}g</b><span>Fat</span></div></div>
+  <p class="small muted num">That's ${Math.round(m.kcal/dt.kcal*100)}% of your day's energy and ${Math.round(m.p/dt.p*100)}% of your protein.</p>`;
+}
+function renderCalc(){
+  const f=calcFood(), cu=calc.custom;
+  const bar=`<div class="sheet-bar"><button class="icon-btn" id="closeSheet" aria-label="Close">${icon("back",22)}</button><b>Macro calculator</b><span style="width:44px"></span></div>`;
+  if(!f&&!cu){
+    $("#sheet").innerHTML=bar+`<div class="wrap stack">
+      <div class="field"><label class="label" for="calcQ">Search a food</label><input id="calcQ" type="text" autocomplete="off" placeholder="e.g. chicken, rice, avocado" value="${esc(calc.q)}"></div>
+      <div class="card food-res" id="calcRes">${resultsHTML()}</div>
+      <div class="btn-row"><button class="btn ghost" id="calcCustom">${icon("plus",18)} Custom food</button><button class="btn ghost" data-cam="label" ${camOK?"":"disabled"}>${icon("scan",18)} Scan label</button></div></div>`;
+    return;
+  }
+  const presets=(f?f[5]:[])||[];
+  $("#sheet").innerHTML=bar+`<div class="wrap stack">
+    <div class="card stack">
+      ${cu?`<div class="field"><label class="label" for="cf-name">Food name</label><input id="cf-name" data-cf="name" type="text" value="${esc(cu.name)}" placeholder="e.g. Protein bar"></div>
+        <span class="label">Per 100 g (from the label)</span>
+        <div class="form-grid">${[["kcal","Energy (kcal)"],["p","Protein (g)"],["c","Carbs (g)"],["f","Fat (g)"]].map(([k,l])=>`<div class="field"><label class="small muted" for="cf-${k}">${l}</label><input id="cf-${k}" data-cf="${k}" type="number" inputmode="decimal" min="0" value="${esc(cu[k])}"></div>`).join("")}</div>
+        <p class="small muted">Label shows kJ only? Divide by 4.184 to get kcal.</p>`
+      :`<h2>${esc(f[0])}</h2><p class="small muted num">Per 100 g: ${f[1]} kcal · P ${f[2]} g · C ${f[3]} g · F ${f[4]} g</p>`}
+      ${presets.length?`<div class="chips">${presets.map(([l,g])=>`<button class="chip" data-gpreset="${g}" aria-pressed="${+calc.grams===g}">${esc(l)} · ${g} g</button>`).join("")}</div>`:""}
+      <div class="field"><label class="label" for="calcG">How much (grams)</label>
+        <div class="gram-row"><button data-gstep="-10" aria-label="10 grams less">−</button><input id="calcG" type="number" inputmode="decimal" min="0" value="${esc(calc.grams)}"><button data-gstep="10" aria-label="10 grams more">+</button></div></div>
+      <div id="calcLive" class="stack" style="gap:8px">${liveHTML()}</div>
+    </div>
+    <div class="field"><span class="label">Which meal</span><div class="seg seg4" role="group" aria-label="Meal">${MEALS.map(m=>`<button data-cmeal="${m}" aria-pressed="${calc.meal===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div></div>
+    <div class="btn-row"><button class="btn ghost" id="calcBack">Change food</button><button class="btn accent" id="calcAdd">${icon("plus",18)} Add to today</button></div>
+  </div>`;
+}
+function addCalc(){
+  const f=calcFood(), g=+calc.grams||0; if(!f||!g){toast("Enter how many grams");return}
+  if(calc.custom&&!(+calc.custom.kcal>0)){toast("Add the energy per 100 g");return}
+  const m=macrosFor(f,g); addLog({name:f[0],grams:g,kcal:m.kcal,p:m.p,c:m.c,f:m.f,meal:calc.meal});
+  toast(`Added ${m.kcal} kcal to ${calc.meal}`); calc={q:"",idx:null,custom:null,grams:100,meal:calc.meal}; renderSheet();
+}
+function logRecipe(r){
+  const f=fitFactor(r); let m=r.meal.includes(mealNow())?mealNow():r.meal[0]; if(m==="treat")m="snack";
+  addLog({name:r.name,grams:0,kcal:Math.round(r.macro[0]*f),p:r.macro[1]*f,c:r.macro[2]*f,f:r.macro[3]*f,meal:m});
+  toast("Logged 1 serve to "+m);
+}
+
+/* ---------- camera ---------- */
+const MEAL_PROMPT=`Look at this photo of a meal or snack. List each separate food you can see. Estimate the grams in the portion shown and the energy and macros for that amount, using typical Australian foods (FSANZ / AUSNUT values). Include likely hidden extras, like cooking oil or dressing, as their own item. Reply with ONLY JSON:
+{"items":[{"name":"Grilled chicken breast","grams":120,"kcal":198,"protein":37,"carbs":0,"fat":4}],"note":"One short sentence on how confident the estimate is."}`;
+const LABEL_PROMPT=`This photo shows a food product's nutrition information panel (Australian or New Zealand style). Read the "per 100 g" (or "per 100 mL") column. Australian panels give energy in kJ: convert to kcal by dividing by 4.184. Carbs means total carbohydrate. Reply with ONLY JSON:
+{"name":"product name if visible, else a short description","per100":{"kcal":0,"protein":0,"carbs":0,"fat":0},"serving_g":0}
+serving_g is the stated serving size in grams, or 0 if not shown.`;
+function pickPhoto(kind){if(!camOK){toast("Photos work when this page is opened in Claude");return}camKind=kind;const inp=$("#camInput");inp.value="";inp.click()}
+async function analysePhoto(kind,file){
+  photo={kind,busy:true,err:"",items:[],note:"",meal:mealNow(),ctl:new AbortController()}; showSheet("photo");
+  const me=photo;
+  try{
+    const d=await sample.json(kind==="meal"?MEAL_PROMPT:LABEL_PROMPT,{images:[file],cache:false,signal:me.ctl.signal});
+    if(photo!==me)return;
+    if(kind==="label"){
+      const p=(d&&d.per100)||{}; if(!(+p.kcal>0))throw {code:"invalid_json"};
+      const sg=Math.round(+d.serving_g||0); photo=null;
+      openCalc({custom:{name:String(d.name||"Scanned food"),kcal:Math.round(+p.kcal),p:+(+p.protein||0).toFixed(1),c:+(+p.carbs||0).toFixed(1),f:+(+p.fat||0).toFixed(1),serving:sg},grams:sg||100});
+      toast("Label read. Check the numbers match."); return;
+    }
+    const items=(d&&Array.isArray(d.items)?d.items:[]).map(x=>({name:String(x.name||"Food"),g0:Math.max(1,+x.grams||100),grams:Math.max(1,Math.round(+x.grams||100)),kcal:+x.kcal||0,p:+x.protein||0,c:+x.carbs||0,f:+x.fat||0,on:true})).filter(x=>x.kcal>0).slice(0,12);
+    if(!items.length)throw {code:"invalid_json"};
+    Object.assign(me,{busy:false,items,note:String(d.note||"")});
+  }catch(e){ if(photo!==me)return; Object.assign(me,{busy:false,err:aiErrCopy(e)||"Stopped."}) }
+  if(sheetMode==="photo"&&!$("#sheet").hidden)renderSheet();
+}
+const scaled=it=>{const k=it.grams/it.g0;return {kcal:it.kcal*k,p:it.p*k,c:it.c*k,f:it.f*k}};
+function photoTotHTML(){const s=sumItems(photo.items.filter(i=>i.on).map(scaled));return `<b class="num">${Math.round(s.kcal)} kcal</b> <span class="small muted num">P ${Math.round(s.p)} · C ${Math.round(s.c)} · F ${Math.round(s.f)}</span>`}
+function renderPhoto(){
+  const ph=photo; if(!ph)return;
+  const title=ph.kind==="meal"?"Snap a meal":"Scan a label";
+  let body;
+  if(ph.busy)body=`<div class="status"><span class="spin"></span><span>Looking at your photo…</span><button class="btn ghost" id="stopPhoto" style="margin-left:auto;min-height:36px;padding:6px 12px">Stop</button></div>`;
+  else if(ph.err)body=`<div class="status err">${esc(ph.err)}</div><button class="btn primary full" data-cam="${ph.kind}">${icon("camera",18)} Try another photo</button>`;
+  else body=`<div class="card"><div class="row between"><h2>What I can see</h2></div>
+      <p class="small muted" style="margin:4px 0 6px">Untick anything wrong and fix the grams. Macros update as you type.</p>
+      ${ph.items.map((it,i)=>{const s=scaled(it);return `<div class="review"><input type="checkbox" data-pon="${i}" ${it.on?"checked":""} aria-label="Include ${esc(it.name)}"><div><div style="font-weight:600">${esc(it.name)}</div><div class="small muted num" id="pm-${i}">${Math.round(s.kcal)} kcal · P ${Math.round(s.p)} · C ${Math.round(s.c)} · F ${Math.round(s.f)}</div></div><input type="number" inputmode="decimal" min="0" data-pg="${i}" value="${it.grams}" aria-label="Grams of ${esc(it.name)}"></div>`}).join("")}
+      ${ph.note?`<p class="small muted" style="margin-top:10px">${esc(ph.note)}</p>`:""}</div>
+    <div class="card row between"><span class="label">Total</span><span id="photoTot">${photoTotHTML()}</span></div>
+    <div class="field"><span class="label">Which meal</span><div class="seg seg4" role="group" aria-label="Meal">${MEALS.map(m=>`<button data-pmeal="${m}" aria-pressed="${ph.meal===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div></div>
+    <button class="btn accent full" id="photoAdd">${icon("plus",18)} Add to today</button>
+    <p class="small muted">Photo estimates can be off by 20% or more, mostly on oils and sauces. Weigh it when it matters.</p>`;
+  $("#sheet").innerHTML=`<div class="sheet-bar"><button class="icon-btn" id="closeSheet" aria-label="Close">${icon("back",22)}</button><b>${title}</b><span style="width:44px"></span></div><div class="wrap stack">${body}</div>`;
+}
+function addPhoto(){
+  const on=photo.items.filter(i=>i.on); if(!on.length){toast("Tick at least one food");return}
+  on.forEach(it=>{const s=scaled(it);addLog({name:it.name,grams:it.grams,kcal:Math.round(s.kcal),p:s.p,c:s.c,f:s.f,meal:photo.meal})});
+  toast(`Added ${on.length} item${on.length>1?"s":""}`); S.tab="macros"; closeSheet();
+}
+
+/* ---------- cook mode ---------- */
+let cookI=0, timer=null, timerLeft=0, wake=null;
+function startCook(){cookI=0;$("#cook").hidden=false;renderCook();try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}}
+function stopCook(){$("#cook").hidden=true;clearInterval(timer);timer=null;try{wake&&wake.release()}catch(e){}wake=null}
+function stepMinutes(s){const m=s.match(/(\d+)(?:\s*(?:to|–|-)\s*\d+)?\s*(minute|min)/i);if(m)return +m[1]*60;const sec=s.match(/(\d+)(?:\s*(?:to|–|-)\s*(\d+))?\s*second/i);return sec?+(sec[2]||sec[1]):0}
+function renderCook(){
+  const r=openRecipe,n=r.steps.length,mult=S.people*S.days*fitFactor(r);
+  const mm=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+  let label,body,foot;
+  if(cookI===0){label="Before you start";
+    body=`<p class="cook-step">Get these out</p><ul class="cook-ings">${r.ing.map(i=>`<li><span class="av" aria-hidden="true">${em(i[0])}</span><b>${esc(fmtQty(i[1]*mult,i[2]))}</b><span>${esc(i[0])}</span></li>`).join("")}</ul>`;
+    foot=`<button class="btn ghost" id="leaveCook">Not now</button><button class="btn light" id="nextStep">Got them</button>`}
+  else if(cookI<=n){const s=r.steps[cookI-1],secs=stepMinutes(s);label=`Step ${cookI} of ${n}`;
+    const se=stepEmo(s,r);
+    body=`${se.length?`<div class="step-emo" aria-hidden="true">${se.join(" ")}</div>`:""}<p class="cook-step" aria-live="polite">${esc(s)}</p>${secs?`<div class="timer"><span class="t num" id="tval">${mm(timer?timerLeft:secs)}</span><button class="btn ghost" id="tbtn">${timer?"Stop timer":"Start "+mm(secs)+" timer"}</button></div>`:""}`;
+    foot=`<button class="btn ghost" id="prevStep">Back</button><button class="btn light" id="nextStep">${cookI===n?"Finished":"Next step"}</button>`}
+  else{label="All done";
+    body=`<p class="cook-step">Nice work. Enjoy it!</p><p style="opacity:.75">Want to add it to today's food?</p>`;
+    foot=`<button class="btn ghost" id="leaveCook">No thanks</button><button class="btn light" id="logDone">Log 1 serve</button>`}
+  $("#cook").innerHTML=`<div class="row between"><div class="dots" style="flex:1;margin-right:12px">${Array.from({length:n+1},(_,i)=>`<i class="${i<=cookI?"on":""}"></i>`).join("")}</div><button class="icon-btn" id="exitCook" aria-label="Exit cooking">${icon("x",22)}</button></div>
+  <div class="cook-body"><span class="label">${label}</span>${body}</div>
+  <div class="cook-foot">${foot}</div>`;
+}
+function toggleTimer(){
+  const s=openRecipe.steps[cookI-1];
+  if(timer){clearInterval(timer);timer=null;renderCook();return}
+  timerLeft=stepMinutes(s);
+  timer=setInterval(()=>{timerLeft--;const el=$("#tval");if(el)el.textContent=Math.floor(Math.max(0,timerLeft)/60)+":"+String(Math.max(0,timerLeft)%60).padStart(2,"0");
+    if(timerLeft<=0){clearInterval(timer);timer=null;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast("Timer done");renderCook()}},1000);
+  renderCook();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,[data-open]"); if(!b)return;
+  const d=b.dataset;
+  if(d.tab){ if(!$("#sheet").hidden)closeSheet(); S.tab=d.tab; save(); render(); window.scrollTo(0,0); return}
+  if(d.meal){S.meal=d.meal;save();quickPicks();refreshSugg();render();return}
+  if(d.spdel!=null){S.specials.items.splice(+d.spdel,1);save();refreshSugg();renderSheet();return}
+  if(d.method){const i=S.methods.indexOf(d.method);i<0?S.methods.push(d.method):S.methods.splice(i,1);save();quickPicks();render();return}
+  if(b.id==="saladChip"){S.salad=!S.salad;save();quickPicks();render();return}
+  if(d.plate){const [k,v]=d.plate.split("|");S.plate[k]=v;save();render();return}
+  if(d.step||d.sstep){const [k,dv]=(d.step||d.sstep).split("|");S[k]=clamp(S[k]+(+dv),1,k==="people"?8:7);save();d.sstep?renderSheet():render();return}
+  if(d.open){const r=findRecipe(d.open);if(r)openSheet(r);return}
+  if(d.fopt!=null&&flow){flow.ans[flow.steps[flow.i].key]=d.fopt;flowAdvance();return}
+  if(d.cam){pickPhoto(d.cam);return}
+  if(d.food){calc.idx=+d.food;calc.custom=null;const pr=FOODS[calc.idx][5];calc.grams=pr&&pr[0]?pr[0][1]:100;renderSheet();return}
+  if(d.gpreset){calc.grams=+d.gpreset;renderSheet();return}
+  if(d.gstep){calc.grams=Math.max(0,(+calc.grams||0)+(+d.gstep));const g=$("#calcG");if(g)g.value=calc.grams;$("#calcLive").innerHTML=liveHTML();document.querySelectorAll("[data-gpreset]").forEach(c=>c.setAttribute("aria-pressed",+c.dataset.gpreset===calc.grams));return}
+  if(d.cmeal){calc.meal=d.cmeal;renderSheet();return}
+  if(d.pmeal){photo.meal=d.pmeal;renderSheet();return}
+  if(d.del){const k=todayKey();S.logs[k]=(S.logs[k]||[]).filter(i=>i.id!==d.del);save();render();return}
+  if(d.pace){S.profile=Object.assign({},S.profile||{},readProfile(),{pace:d.pace});save();render();return}
+  switch(b.id){
+    case "justPick":justPick();break;
+    case "quick":aiState.err="";quickPicks();render();$("#results").scrollIntoView({behavior:"smooth"});break;
+    case "ai":generateAI();break;
+    case "stopAI":ctl&&ctl.abort();break;
+    case "closeSheet":closeSheet();break;
+    case "saveBtn":{const r=openRecipe,i=S.saved.findIndex(s=>s.id===r.id);i<0?S.saved.unshift(r):S.saved.splice(i,1);save();renderSheet();toast(i<0?"Saved":"Removed from saved");break}
+    case "addShop":addToShop(openRecipe);break;
+    case "logRecipe":logRecipe(openRecipe);break;
+    case "nextSugg":suggI++;render();break;
+    case "helpChoose":cookFlow();break;
+    case "restart":S.cookView="home";render();window.scrollTo(0,0);break;
+    case "portionFlow":portionFlow();break;
+    case "addFood":addFoodFlow();break;
+    case "flowBack":if(flow&&flow.i>0){flow.i--;renderSheet()}else closeSheet();break;
+    case "flowNext":{const st=flow.steps[flow.i],v=+$("#flowNum").value;if(!(v>=st.min&&v<=st.max)){toast(`Enter a number between ${st.min} and ${st.max}`);break}flow.ans[st.key]=String(v);flowAdvance();break}
+    case "openSpecials":specState={busy:false,err:""};showSheet("specials");break;
+    case "spParse":{const t=$("#spText").value.trim();if(t)parseSpecials(t,null);else toast("Paste some specials first");break}
+    case "spClear":S.specials=null;save();refreshSugg();quickPicks();renderSheet();break;
+    case "openCalc":openCalc();break;
+    case "calcCustom":calc.custom={name:calc.q||"",kcal:"",p:"",c:"",f:"",serving:0};calc.grams=100;renderSheet();break;
+    case "calcBack":calc.idx=null;calc.custom=null;renderSheet();break;
+    case "calcAdd":addCalc();break;
+    case "stopPhoto":photo&&photo.ctl.abort();break;
+    case "photoAdd":addPhoto();break;
+    case "startCook":startCook();break;
+    case "exitCook":stopCook();break;
+    case "nextStep":cookI++;clearInterval(timer);timer=null;renderCook();break;
+    case "leaveCook":stopCook();break;
+    case "logDone":logRecipe(openRecipe);stopCook();break;
+    case "prevStep":if(cookI>0){cookI--;clearInterval(timer);timer=null;renderCook()}break;
+    case "tbtn":toggleTimer();break;
+    case "clearDone":S.shop=S.shop.filter(i=>!i.done);save();render();break;
+    case "clearAll":if(b.dataset.armed){S.shop=[];save();render()}else{b.dataset.armed="1";b.textContent="Tap again to clear";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Clear all"}},3000)}break;
+    case "copyList":copyList();break;
+    case "saveProfile":S.profile=Object.assign({},S.profile||{},readProfile());S.fit=$("#fit").checked;save();render();toast(targets().set?"Portions updated":"Fill in age, height and weight");break;
+  }
+});
+document.addEventListener("input",e=>{
+  const t=e.target, d=t.dataset;
+  if(t.id==="note"){S.note=t.value;save();return}
+  if(t.id==="calcQ"){calc.q=t.value;$("#calcRes").innerHTML=resultsHTML();return}
+  if(t.id==="calcG"){calc.grams=t.value;$("#calcLive").innerHTML=liveHTML();document.querySelectorAll("[data-gpreset]").forEach(c=>c.setAttribute("aria-pressed",+c.dataset.gpreset===+t.value));return}
+  if(d.cf){calc.custom[d.cf]=t.value;$("#calcLive").innerHTML=liveHTML();return}
+  if(d.pg!=null&&photo){const it=photo.items[+d.pg];it.grams=Math.max(0,+t.value||0);const s=scaled(it);$("#pm-"+d.pg).textContent=`${Math.round(s.kcal)} kcal · P ${Math.round(s.p)} · C ${Math.round(s.c)} · F ${Math.round(s.f)}`;$("#photoTot").innerHTML=photoTotHTML()}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="camInput"){const file=e.target.files&&e.target.files[0];if(!file)return;
+    if(camKind==="specials"){parseSpecials("",file);return}
+    if(camKind==="fridge"){S.tab="cook";if(!$("#sheet").hidden)closeSheet();generateAI(file)}else analysePhoto(camKind,file);return}
+  if(e.target.dataset.pon!=null&&photo){photo.items[+e.target.dataset.pon].on=e.target.checked;$("#photoTot").innerHTML=photoTotHTML();return}
+  const k=e.target.dataset.shop;if(k){const it=S.shop.find(i=>i.key===k);if(it){it.done=e.target.checked;save();render()}}});
+function readProfile(){const g=id=>{const el=$("#"+id);return el?el.value:undefined};
+  const o={sex:g("sex"),age:g("age"),height:g("height"),weight:g("weight"),activity:g("activity")};Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return o}
+function copyList(){
+  const txt=AISLE_ORDER.map(a=>{const l=S.shop.filter(i=>i.aisle===a&&!i.done);return l.length?AISLES[a].toUpperCase()+"\n"+l.map(i=>"- "+shopQty(i.qty,i.unit)+" "+i.item).join("\n"):""}).filter(Boolean).join("\n\n");
+  const done=()=>toast("List copied");
+  try{navigator.clipboard.writeText(txt).then(done,()=>fallback())}catch(e){fallback()}
+  function fallback(){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Couldn't copy. Long-press to select instead.")}ta.remove()}
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="flowNum"){$("#flowNext").click();return}if(e.key==="Escape"){if(!$("#cook").hidden)stopCook();else if(!$("#sheet").hidden)closeSheet()}});
+
+quickPicks(); refreshSugg(); render(); initAI();
+</script>
