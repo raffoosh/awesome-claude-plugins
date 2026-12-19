@@ -332,7 +332,20 @@ async function analyzeSong(blob) {
       let sc = 0; for (let i = o; i < m; i += bestL) sc += on[i];
       if (sc > bestP) { bestP = sc; bestO = o; }
     }
-    beat = { period: bestL * hs, offset: bestO * hs, env, hs };
+    // harmony map: strength of each of the 12 notes, every 0.25 s (Goertzel over 4 octaves)
+    const cs = .25, win = 4096, sr = buf.sampleRate, nc = Math.floor(d.length / (cs * sr));
+    const chroma = new Float32Array(nc * 12), coef = [];
+    for (let m = 48; m < 96; m++) coef.push(2 * Math.cos(2 * Math.PI * mtof(m) / sr));
+    for (let c = 0; c < nc; c++) {
+      const st = Math.floor(c * cs * sr);
+      if (st + win > d.length) break;
+      for (let k = 0; k < coef.length; k++) {
+        let s1 = 0, s2 = 0; const cf = coef[k];
+        for (let j = st; j < st + win; j += 2) { const s0 = d[j] + cf * s1 - s2; s2 = s1; s1 = s0; }
+        chroma[c * 12 + (k % 12)] += s1 * s1 + s2 * s2 - cf * s1 * s2;
+      }
+    }
+    beat = { period: bestL * hs, offset: bestO * hs, env, hs, chroma, cs };
   } catch (e) { beat = null; }
 }
 function songBeatUpdate() {
@@ -746,7 +759,27 @@ function duck(t) {
     x.cancelScheduledValues(t); x.setTargetAtTime(v * .35, t, .012); x.setTargetAtTime(v, t + .18, .12);
   }
 }
+// notes that fit what the song is playing right now (top 3 pitch classes = current chord)
+function songNote(n) {
+  const c = Math.floor(song.currentTime / beat.cs) * 12, ch = beat.chroma;
+  if (c + 12 > ch.length) return null;
+  const pcs = [...Array(12).keys()].sort((a, b) => ch[c + b] - ch[c + a]).slice(0, 3).sort((a, b) => a - b);
+  const i = (n - 1) % 9;
+  return 72 + Math.floor(i / 3) * 12 + pcs[i % 3];
+}
 function chime(n) {
+  if (AC && track === 2 && hasSong && beat && beat.chroma && !song.paused) {
+    const m = songNote(n);
+    if (m !== null) {                         // blend in: in key, soft bell, no ducking
+      let t = AC.currentTime;
+      const h = beat.period / 2, pos = song.currentTime;
+      const wait = beat.offset + Math.ceil((pos - beat.offset) / h) * h - pos;
+      if (wait < .07) t += wait;              // nudge onto the beat only if it's imperceptible
+      tone(mtof(m), t, 1.4, sfxBus, .5, .15);
+      tone(mtof(m + 12), t, .5, sfxBus, .1, .1);
+      return;
+    }
+  }
   if (!AC) return;
   const i = (n - 1) % 15, m = 74 + Math.floor(i / 5) * 12 + PENTA[i % 5];
   const t = AC.currentTime;                    // instant: the sound lands with the touch
