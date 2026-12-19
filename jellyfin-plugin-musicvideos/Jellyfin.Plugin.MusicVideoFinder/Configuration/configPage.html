@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Music Video Finder</title>
+</head>
+<body>
+    <div id="MusicVideoFinderConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="MusicVideoFinderConfigForm">
+                    <div class="verticalSection">
+                        <h2 class="sectionTitle">Music Video Finder</h2>
+                        <p>Finds the official music video for each song in your music libraries and saves it to a Music Videos library.
+                           Run it from <b>Dashboard &gt; Scheduled Tasks &gt; Find music videos</b>, or let it run every night.</p>
+                    </div>
+
+                    <div class="verticalSection">
+                        <h3 class="sectionTitle">Where videos go</h3>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="text" id="OutputFolder" label="Music video folder" required />
+                            <div class="fieldDescription">A folder on the server, for example <code>/media/music-videos</code>. Jellyfin needs permission to write to it.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input is="emby-checkbox" type="checkbox" id="CreateLibraryIfMissing" />
+                                <span>Create a Music Videos library for this folder if there isn't one</span>
+                            </label>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="text" id="LibraryName" label="Name of the created library" />
+                        </div>
+                    </div>
+
+                    <div class="verticalSection">
+                        <h3 class="sectionTitle">Matching</h3>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="text" id="SearchQueryTemplate" label="Search text" />
+                            <div class="fieldDescription">Use {artist}, {title} and {album}.</div>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" id="MinimumMatchScore" min="1" max="100" label="Minimum match score (1-100)" />
+                            <div class="fieldDescription">Every accepted video must match the song title and artist. At 60 (the default) it also needs a sign that it is official, such as "Official Video" in its title or the artist's own or VEVO channel. Lower it to 40 to accept any video whose title and artist match.</div>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" id="SearchResultCount" min="1" max="25" label="Search results to check per song" />
+                        </div>
+                        <div class="checkboxContainer">
+                            <label class="emby-checkbox-label">
+                                <input is="emby-checkbox" type="checkbox" id="AllowLiveVersions" />
+                                <span>Accept live performances</span>
+                            </label>
+                        </div>
+                        <div class="checkboxContainer">
+                            <label class="emby-checkbox-label">
+                                <input is="emby-checkbox" type="checkbox" id="AllowLyricVideos" />
+                                <span>Accept lyric videos</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="verticalSection">
+                        <h3 class="sectionTitle">Downloading</h3>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" id="MaxVideoHeight" min="144" max="4320" label="Maximum video height (720, 1080, 2160...)" />
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" id="MaxDownloadsPerRun" min="0" label="Maximum downloads per run (0 = no limit)" />
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" id="DelayBetweenSearchesSeconds" min="0" label="Seconds to wait between searches" />
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" id="RetryNotFoundAfterDays" min="0" label="Days before searching again for songs with no video" />
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input is="emby-checkbox" type="checkbox" id="DryRun" />
+                                <span>Dry run: only write to the log what would be downloaded</span>
+                            </label>
+                            <div class="fieldDescription checkboxFieldDescription">Turn this on for your first run to check the matches.</div>
+                        </div>
+                    </div>
+
+                    <div class="verticalSection">
+                        <h3 class="sectionTitle">yt-dlp</h3>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input is="emby-checkbox" type="checkbox" id="ManageYtDlp" />
+                                <span>Download and update yt-dlp automatically</span>
+                            </label>
+                            <div class="fieldDescription checkboxFieldDescription">Used only when the path below is empty and yt-dlp isn't installed on the server.</div>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="text" id="YtDlpPath" label="Path to yt-dlp (optional)" />
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="text" id="ExtraYtDlpArguments" label="Extra yt-dlp arguments (optional)" />
+                            <div class="fieldDescription">Separated by spaces, for example <code>--cookies /config/cookies.txt</code>.</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '68754b48-f58b-4898-b6b0-7ab27648923c';
+                var textFields = ['OutputFolder', 'LibraryName', 'SearchQueryTemplate', 'YtDlpPath', 'ExtraYtDlpArguments'];
+                var numberFields = ['MinimumMatchScore', 'SearchResultCount', 'MaxVideoHeight', 'MaxDownloadsPerRun', 'DelayBetweenSearchesSeconds', 'RetryNotFoundAfterDays'];
+                var checkFields = ['CreateLibraryIfMissing', 'AllowLiveVersions', 'AllowLyricVideos', 'DryRun', 'ManageYtDlp'];
+
+                var page = document.querySelector('#MusicVideoFinderConfigPage');
+
+                page.addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        textFields.forEach(function (f) { page.querySelector('#' + f).value = config[f] || ''; });
+                        numberFields.forEach(function (f) { page.querySelector('#' + f).value = config[f]; });
+                        checkFields.forEach(function (f) { page.querySelector('#' + f).checked = !!config[f]; });
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                page.querySelector('#MusicVideoFinderConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        textFields.forEach(function (f) { config[f] = page.querySelector('#' + f).value.trim(); });
+                        numberFields.forEach(function (f) { config[f] = parseInt(page.querySelector('#' + f).value, 10) || 0; });
+                        checkFields.forEach(function (f) { config[f] = page.querySelector('#' + f).checked; });
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

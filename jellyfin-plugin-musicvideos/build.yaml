@@ -1,0 +1,16 @@
+# Manifest for jprm (https://github.com/oddstr13/jellyfin-plugin-repository-manager)
+name: "Music Video Finder"
+guid: "68754b48-f58b-4898-b6b0-7ab27648923c"
+version: "1.0.0.0"
+targetAbi: "12.4.0.0"
+framework: "net10.0"
+owner: "raffoosh"
+overview: "Finds official music videos for your songs and adds them to a Music Videos library."
+description: >
+  Looks at every song in your music libraries, searches for its official music video with yt-dlp,
+  downloads the best match with an NFO file and poster, and adds it to a Music Videos library.
+category: "Metadata"
+artifacts:
+  - "Jellyfin.Plugin.MusicVideoFinder.dll"
+changelog: >
+  First release.
