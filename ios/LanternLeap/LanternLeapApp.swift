@@ -1,28 +1,26 @@
-import SwiftUI
+import UIKit
 import WebKit
 import AVFoundation
 import UniformTypeIdentifiers
 
 @main
-struct LanternLeapApp: App {
-    init() {
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Play game audio even when the ring/silent switch is on silent.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         try? AVAudioSession.sharedInstance().setActive(true)
-    }
-    var body: some Scene {
-        WindowGroup {
-            GameView()
-                .ignoresSafeArea()
-                .statusBarHidden()
-                .persistentSystemOverlays(.hidden)
-        }
+        window = UIWindow(frame: UIScreen.main.bounds)
+        window?.rootViewController = GameController()
+        window?.makeKeyAndVisible()
+        return true
     }
 }
 
-/// Hosts the game (Web/index.html) full-screen.
-struct GameView: UIViewRepresentable {
-    func makeUIView(context: Context) -> WKWebView {
+/// Hosts the game (Web/index.html) full-screen, in portrait or landscape.
+final class GameController: UIViewController {
+    override func loadView() {
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
@@ -33,9 +31,13 @@ struct GameView: UIViewRepresentable {
         web.scrollView.isScrollEnabled = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.load(URLRequest(url: URL(string: "app://game/index.html")!))
-        return web
+        view = web
     }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    // Keep fast drags near the screen edges in the game instead of opening system panels.
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var prefersStatusBarHidden: Bool { true }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .allButUpsideDown }
 }
 
 /// Serves files from the app bundle's Web folder at app://game/...
