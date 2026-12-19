@@ -61,7 +61,7 @@ const GRAV = 1650;          // px/s^2
 const JUMP = 830;           // launch speed from a lantern
 const START_JUMP = 760;     // launch speed from the ground
 const PR = 17;              // player radius
-const MAX_RUN = 2200;        // max horizontal speed px/s
+const MAX_RUN = 800;        // max horizontal speed px/s
 const STEP = 1 / 120;       // physics substep
 
 let W = 0, H = 0, DPR = 1;
@@ -226,11 +226,12 @@ function spawnLantern() {
 }
 
 // ---------- input ----------
-let readyAt = 0;
+let readyAt = 0, lastPX = 0;
+const DRAG = 0.9; // fox moves 0.9 px per px of finger travel
 addEventListener('pointerdown', e => {
   if (e.target.id === 'mute') return;
   initAudio();
-  S.targetX = e.clientX;
+  lastPX = e.clientX;
   const now = performance.now();
   if (S.mode === 'title' || (S.mode === 'over' && now > readyAt)) {
     if (S.mode === 'over') reset();
@@ -241,7 +242,11 @@ addEventListener('pointerdown', e => {
     S.p.vy = -START_JUMP; S.p.grounded = false; S.p.squash = .6;
   }
 });
-addEventListener('pointermove', e => { if (S) S.targetX = e.clientX; });
+addEventListener('pointermove', e => {
+  if (!S) return;
+  S.targetX = Math.min(Math.max(S.targetX + (e.clientX - lastPX) * DRAG, PR), W - PR);
+  lastPX = e.clientX;
+});
 addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 $('mute').addEventListener('click', () => {
   muted = !muted; localStorage.setItem('ll_muted', muted ? '1' : '0');
@@ -313,9 +318,9 @@ function update(dt) {
       p.vy = Math.min(p.vy + GRAV * h, 1500);
       p.y += p.vy * h;
       const dx = S.targetX - p.x, max = MAX_RUN * h;
-      p.x += Math.max(-max, Math.min(max, dx * Math.min(1, 34 * h)));
+      p.x += Math.max(-max, Math.min(max, dx * Math.min(1, 8 * h)));
       p.x = Math.min(Math.max(p.x, PR), W - PR);
-      if (Math.abs(dx) > 3) p.face = dx > 0 ? 1 : -1;
+      if (Math.abs(dx) > 6) p.face = dx > 0 ? 1 : -1;
 
       if (p.y >= -PR) {
         if (S.mode === 'play' && S.combo > 0) gameOver();
