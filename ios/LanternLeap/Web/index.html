@@ -230,17 +230,24 @@ function reset() {
 }
 
 function spawnLantern() {
+  // A dense field of lanterns across the whole width (several catchable at any height, so a
+  // miss can be recovered). As you climb they shrink and spread out; every other one sits
+  // within reach of the last "path" lantern so a route always exists.
   const n = S.spawned++;
-  const amp = Math.min(70, n * .7) * Math.random();
-  const margin = 32 + amp;
-  const reach = Math.min(W * .5, 220);
-  let x = S.lastX + (Math.random() * 2 - 1) * reach;
-  x = Math.min(Math.max(x, margin), W - margin);
-  S.lastX = x;
-  S.lanterns.push({ x, baseX: x, y: S.nextY, amp, spd: .6 + Math.random() * .9,
-                    ph: Math.random() * 6.28, r: Math.max(16, 22 - n * .03), hit: false, pop: 0 });
-  S.nextY -= 95 + Math.min(30, n * .3) + Math.random() * 15;
-  if (n > 0 && n % 20 === 0) S.bonusDue = S.nextY + 50;
+  const amp = Math.min(30, n * .15) * Math.random();
+  const margin = 28 + amp;
+  let x;
+  if (n % 2 === 0) {
+    const reach = Math.min(W * .45, 170);
+    x = S.lastX + (Math.random() * 2 - 1) * reach;
+    x = Math.min(Math.max(x, margin), W - margin);
+    S.lastX = x;
+  } else x = margin + Math.random() * (W - 2 * margin);
+  S.lanterns.push({ x, baseX: x, y: S.nextY, amp, spd: .5 + Math.random() * .7,
+                    ph: Math.random() * 6.28, r: Math.max(12, 21 - n * .012), hit: false, pop: 0 });
+  const dens = Math.max(.35, Math.min(1, 430 / W));   // wide screens get more lanterns per height
+  S.nextY -= (45 + Math.min(55, n * .08) + Math.random() * 20) * dens;
+  if (n > 0 && n % Math.round(45 / Math.max(.35, Math.min(1, 430 / W))) === 0) S.bonusDue = S.nextY + 30;
 }
 
 // ---------- input ----------
