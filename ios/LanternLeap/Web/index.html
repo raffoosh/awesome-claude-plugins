@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lantern Leap">
+<meta name="theme-color" content="#070b22">
+<title>Lantern Leap</title>
+<link rel="apple-touch-icon" id="touchIcon">
+<style>
+  html,body{margin:0;height:100%;background:#070b22;overflow:hidden;overscroll-behavior:none;
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent}
+  canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh}
+  #hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;
+    padding:calc(env(safe-area-inset-top) + 12px) 16px 0;pointer-events:none;
+    font:700 22px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#fff;
+    text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .hb{pointer-events:auto;font-weight:700;border:0;width:42px;height:42px;border-radius:21px;font-size:18px;
+    background:rgba(255,255,255,.14);color:#fff}
+  #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#fff;text-align:center;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    background:radial-gradient(ellipse at center,rgba(7,11,34,.35),rgba(7,11,34,.7));
+    transition:opacity .35s;pointer-events:none}
+  #overlay.hidden{opacity:0}
+  #overlay h1{margin:0 0 10px;font-size:44px;letter-spacing:1px;font-weight:800;
+    text-shadow:0 0 24px rgba(255,190,100,.7)}
+  #overlay p{margin:6px 0;font-size:18px;opacity:.9}
+  #overlay .tap{margin-top:22px;font-size:20px;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><span id="score">0</span><span><button id="pick" class="hb" aria-label="Use your own song">＋</button> <button id="track" class="hb" aria-label="Switch music">♫1</button><input id="file" type="file" accept="audio/*" hidden> <button id="mute" class="hb" aria-label="Toggle sound">♪</button></span></div>
+<div id="overlay">
+  <h1>Lantern Leap</h1>
+  <p id="msg">Bounce from lantern to lantern. Don't fall!</p>
+  <p id="best"></p>
+  <p class="tap">Tap to start</p>
+</div>
+<script>
+'use strict';
+/* ============================================================
+   Lantern Leap — an original endless climber.
+   Canvas 2D, delta-time physics with fixed substeps, pre-rendered
+   sprites, Web Audio music box. Runs at the display's refresh rate
+   (60 Hz, or 120 Hz on ProMotion iPhones).
+   ============================================================ */
+
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d', { alpha: false });
+const $ = id => document.getElementById(id);
+
+// ---------- tuning ----------
+const GROUND = 56;          // ground height from bottom of screen (px)
+const GRAV = 1650;          // px/s^2
+const JUMP = 830;           // launch speed from a lantern
+const START_JUMP = 760;     // launch speed from the ground
+const PR = 17;              // player radius
+const MAX_RUN = 800;        // max horizontal speed px/s
+const STEP = 1 / 120;       // physics substep
+
+let W = 0, H = 0, DPR = 1;
+let spr = {};               // pre-rendered sprites
+let stars = [], snow = [];
+let S;                      // game state
+let best = +localStorage.getItem('ll_best') || 0;
+let muted = localStorage.getItem('ll_muted') === '1';
+let time = 0;
+
+// ---------- sprites ----------
+function makeSprite(w, h, draw, scale = DPR) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(w * scale); c.height = Math.ceil(h * scale);
+  const g = c.getContext('2d'); g.scale(scale, scale); draw(g, w, h);
+  return { c, w, h };
+}
+
+function drawLantern(g) {
+  const glow = g.createRadialGradient(36, 38, 4, 36, 38, 36);
+  glow.addColorStop(0, 'rgba(255,205,120,.6)');
+  glow.addColorStop(.45, 'rgba(255,160,70,.18)');
+  glow.addColorStop(1, 'rgba(255,140,60,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, 72, 72);
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(36, 6); g.lineTo(36, 20); g.stroke();
+  const body = g.createLinearGradient(22, 0, 50, 0);
+  body.addColorStop(0, '#e8562a'); body.addColorStop(.5, '#ffd27a'); body.addColorStop(1, '#e04e24');
+  g.fillStyle = body; g.beginPath(); g.ellipse(36, 38, 14, 17, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(140,40,15,.35)'; g.lineWidth = 1.2;
+  for (const k of [-8, 0, 8]) {
+    g.beginPath(); g.moveTo(36, 21);
+    g.quadraticCurveTo(36 + k * 1.7, 38, 36, 55); g.stroke();
+  }
+  g.fillStyle = '#4a2416';
+  g.fillRect(29, 19, 14, 4); g.fillRect(29, 53, 14, 4);
+  g.strokeStyle = '#ffb04a'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(36, 57); g.lineTo(36, 66); g.stroke();
+}
+
+function drawStar(g) {
+  const glow = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+  glow.addColorStop(0, 'rgba(200,235,255,.9)');
+  glow.addColorStop(.4, 'rgba(120,190,255,.25)');
+  glow.addColorStop(1, 'rgba(120,190,255,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#fff';
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 5 : 13, a = -Math.PI / 2 + i * Math.PI / 5;
+    g.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r);
+  }
+  g.closePath(); g.fill();
+}
+
+function drawFox(g) {
+  const orange = '#f07c36', cream = '#fff3e6', dark = '#2e1c14';
+  // tail
+  g.fillStyle = orange;
+  g.beginPath(); g.moveTo(20, 36);
+  g.quadraticCurveTo(0, 36, 4, 14);
+  g.quadraticCurveTo(14, 20, 24, 30); g.closePath(); g.fill();
+  g.fillStyle = cream;
+  g.beginPath(); g.moveTo(4, 14);
+  g.quadraticCurveTo(2, 22, 7, 25); g.quadraticCurveTo(10, 19, 4, 14); g.fill();
+  // legs
+  g.fillStyle = dark;
+  g.fillRect(23, 41, 5, 9); g.fillRect(34, 41, 5, 9);
+  // body
+  g.fillStyle = orange; g.beginPath(); g.ellipse(30, 35, 14, 11, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = cream; g.beginPath(); g.ellipse(34, 39, 8, 6, 0, 0, Math.PI * 2); g.fill();
+  // ears
+  g.fillStyle = orange;
+  g.beginPath(); g.moveTo(33, 19); g.lineTo(35, 7); g.lineTo(41, 16); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(40, 16); g.lineTo(45, 6); g.lineTo(47, 18); g.closePath(); g.fill();
+  g.fillStyle = dark;
+  g.beginPath(); g.moveTo(35, 17); g.lineTo(36, 10); g.lineTo(39, 15); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(42, 15); g.lineTo(45, 9); g.lineTo(46, 16); g.closePath(); g.fill();
+  // head + snout
+  g.fillStyle = orange; g.beginPath(); g.arc(40, 24, 9, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(42, 20); g.lineTo(54, 27); g.lineTo(42, 31); g.closePath(); g.fill();
+  g.fillStyle = cream; g.beginPath(); g.ellipse(45, 29, 6, 3, 0.15, 0, Math.PI * 2); g.fill();
+  g.fillStyle = dark;
+  g.beginPath(); g.arc(53.5, 27, 1.9, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(44, 22, 1.7, 0, Math.PI * 2); g.fill();
+}
+
+function buildSprites() {
+  spr.lantern = makeSprite(72, 72, drawLantern);
+  spr.star = makeSprite(64, 64, drawStar);
+  spr.fox = makeSprite(60, 60, drawFox);
+  spr.moon = makeSprite(140, 140, g => {
+    const glow = g.createRadialGradient(70, 70, 20, 70, 70, 70);
+    glow.addColorStop(0, 'rgba(255,250,230,.35)'); glow.addColorStop(1, 'rgba(255,250,230,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, 140, 140);
+    g.fillStyle = '#fbf6e4'; g.beginPath(); g.arc(70, 70, 24, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(200,195,175,.35)';
+    g.beginPath(); g.arc(62, 64, 5, 0, 7); g.arc(77, 78, 4, 0, 7); g.arc(76, 61, 2.5, 0, 7); g.fill();
+  });
+  spr.sky = makeSprite(W, H, g => {
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#060a20'); sky.addColorStop(.55, '#13215a'); sky.addColorStop(1, '#2d4384');
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  });
+  spr.hills = makeSprite(W, 240, g => {
+    g.fillStyle = '#1d2e64';
+    g.beginPath(); g.moveTo(0, 240);
+    for (let x = 0; x <= W; x += 8) g.lineTo(x, 110 + Math.sin(x * .011) * 35 + Math.sin(x * .027) * 14);
+    g.lineTo(W, 240); g.fill();
+    g.fillStyle = '#101b40';
+    for (let x = -10; x < W + 20; x += 18 + (x * 7 % 13)) {
+      const h = 50 + (x * 13 % 40);
+      g.beginPath(); g.moveTo(x, 240); g.lineTo(x + 11, 240 - h); g.lineTo(x + 22, 240); g.fill();
+    }
+  });
+}
+
+// ---------- world setup ----------
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 3);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  buildSprites();
+  stars = Array.from({ length: 90 }, () => ({
+    x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .3, t: Math.random() * 6
+  }));
+  snow = Array.from({ length: 130 }, newFlake);
+  if (S) S.p.x = Math.min(Math.max(S.p.x, PR), W - PR);
+}
+
+function newFlake() {
+  const d = Math.random();
+  return { x: Math.random() * W, y: Math.random() * H, r: .8 + d * 2.2, vy: 18 + d * 40,
+           ph: Math.random() * 6, depth: .2 + d * .6, a: .35 + d * .5 };
+}
+
+function reset() {
+  S = {
+    mode: 'title', score: 0, combo: 0, spawned: 0,
+    camY: -(H - GROUND), nextY: -150, lastX: W / 2,
+    p: { x: W / 2, y: -PR, vy: 0, face: 1, squash: 0, grounded: true },
+    targetX: W / 2, lanterns: [], sparks: [], texts: [], bonus: null, bonusDue: 0,
+    overAt: 0
+  };
+  while (S.nextY > S.camY - 300) spawnLantern();
+  updateScore();
+}
+
+function spawnLantern() {
+  const n = S.spawned++;
+  const amp = Math.min(70, n * .7) * Math.random();
+  const margin = 32 + amp;
+  const reach = Math.min(W * .5, 220);
+  let x = S.lastX + (Math.random() * 2 - 1) * reach;
+  x = Math.min(Math.max(x, margin), W - margin);
+  S.lastX = x;
+  S.lanterns.push({ x, baseX: x, y: S.nextY, amp, spd: .6 + Math.random() * .9,
+                    ph: Math.random() * 6.28, r: Math.max(16, 22 - n * .03), hit: false, pop: 0 });
+  S.nextY -= 105 + Math.min(45, n * .5) + Math.random() * 20;
+  if (n > 0 && n % 20 === 0) S.bonusDue = S.nextY + 50;
+}
+
+// ---------- input ----------
+let readyAt = 0, lastPX = 0;
+const DRAG = 0.9; // fox moves 0.9 px per px of finger travel
+addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('.hb')) return;
+  initAudio();
+  lastPX = e.clientX;
+  const now = performance.now();
+  if (S.mode === 'title' || (S.mode === 'over' && now > readyAt)) {
+    if (S.mode === 'over') reset();
+    S.mode = 'play'; $('overlay').classList.add('hidden');
+    startMusic();
+  }
+  if (S.mode === 'play' && S.p.grounded && S.combo === 0) {
+    S.p.vy = -START_JUMP; S.p.grounded = false; S.p.squash = .6;
+  }
+});
+addEventListener('pointermove', e => {
+  if (!S) return;
+  S.targetX = Math.min(Math.max(S.targetX + (e.clientX - lastPX) * DRAG, PR), W - PR);
+  lastPX = e.clientX;
+});
+addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+$('mute').addEventListener('click', () => {
+  muted = !muted; localStorage.setItem('ll_muted', muted ? '1' : '0');
+  $('mute').style.opacity = muted ? .4 : 1;
+  if (master) master.gain.setTargetAtTime(muted ? 0 : .9, AC.currentTime, .05);
+  syncSong();
+});
+$('mute').style.opacity = muted ? .4 : 1;
+// ---- tracks: 0 waltz, 1 frenzy, 2 your own song (kept only on this device) ----
+let track = +localStorage.getItem('ll_track') || 0;
+const song = new Audio(); song.loop = true; let hasSong = false;
+const LABELS = ['♫1', '♫2', '♫★'];
+function setTrack(n) {
+  track = n; localStorage.setItem('ll_track', n); $('track').textContent = LABELS[n];
+  if (AC) { step = 0; nextNote = AC.currentTime + .05; }
+  syncSong();
+}
+function syncSong() {
+  song.muted = muted;
+  if (track === 2 && hasSong && musicOn) song.play().catch(() => {}); else song.pause();
+}
+function db(fn) {
+  const r = indexedDB.open('lanternleap', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('f');
+  r.onsuccess = () => fn(r.result.transaction('f', 'readwrite').objectStore('f'));
+  r.onerror = () => fn({ get() { const o = {}; setTimeout(() => o.onsuccess && o.onsuccess()); return o; }, put() {} });
+}
+function loadSong(blob) { song.src = URL.createObjectURL(blob); hasSong = true; beat = null; analyzeSong(blob); }
+// ---- beat + loudness analysis so gameplay follows your song ----
+let beat = null, pulse = 0, loud = 0;
+async function analyzeSong(blob) {
+  try {
+    const ac = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+    const d = buf.getChannelData(0), hop = 512, hs = hop / buf.sampleRate;
+    const n = Math.floor(d.length / hop), env = new Float32Array(n), on = new Float32Array(n);
+    let prev = 0, mx = 1e-9;
+    for (let i = 0; i < n; i++) {
+      let e = 0; for (let j = i * hop, k = j + hop; j < k; j++) e += d[j] * d[j];
+      e = Math.log(1e-6 + e); env[i] = e; on[i] = Math.max(0, e - prev); prev = e;
+    }
+    let lo = Infinity, hi = -Infinity;
+    for (const v of env) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (let i = 0; i < n; i++) env[i] = (env[i] - lo) / (hi - lo || 1);
+    const m = Math.min(n, Math.floor(90 / hs));
+    let bestL = 0, bestS = -1;
+    for (let L = Math.round(60 / 180 / hs); L <= Math.round(60 / 70 / hs); L++) {
+      let sc = 0; for (let i = L; i < m; i++) sc += on[i] * on[i - L];
+      if (sc > bestS) { bestS = sc; bestL = L; }
+    }
+    let bestO = 0, bestP = -1;
+    for (let o = 0; o < bestL; o++) {
+      let sc = 0; for (let i = o; i < m; i += bestL) sc += on[i];
+      if (sc > bestP) { bestP = sc; bestO = o; }
+    }
+    beat = { period: bestL * hs, offset: bestO * hs, env, hs };
+  } catch (e) { beat = null; }
+}
+function songBeatUpdate() {
+  if (track !== 2 || !beat || song.paused) { pulse *= .9; loud *= .95; return; }
+  const t = song.currentTime, ph = (((t - beat.offset) / beat.period) % 1 + 1) % 1;
+  pulse = Math.exp(-ph * 6);
+  loud += ((beat.env[Math.floor(t / beat.hs)] || 0) - loud) * .15;
+}
+// In the Xcode app, a song you add as Web/song.m4a (or song.mp3) becomes the default.
+async function bundledSong() {
+  if (location.protocol !== 'app:') return null;
+  for (const n of ['song.m4a', 'song.mp3']) {
+    try { const r = await fetch(n); if (r.ok) return await r.blob(); } catch (e) {}
+  }
+  return null;
+}
+db(st => { const g = st.get('song'); g.onsuccess = async () => {
+  const b = g.result || await bundledSong();
+  if (b && !g.result) { loadSong(b); track = 2; }
+  else if (g.result) loadSong(g.result); else if (track === 2) track = 0;
+  setTrack(track);
+}; });
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  loadSong(f); db(st => st.put(f, 'song'));
+  setTrack(2);                        // your song becomes the default
+});
+$('track').addEventListener('click', () => setTrack((track + 1) % (hasSong ? 3 : 2)));
+
+// ---------- game logic ----------
+function hitLantern(l) {
+  l.hit = true; S.combo++;
+  const pts = 10 * S.combo;
+  S.score += pts; updateScore();
+  S.p.vy = -JUMP; S.p.squash = 1;
+  chime(S.combo);
+  burst(l.x, l.y, 14, '255,205,130');
+  S.texts.push({ x: l.x, y: l.y - 22, s: '+' + pts, life: 0, big: false });
+}
+
+function hitBonus(b) {
+  S.score *= 2; updateScore();
+  S.p.vy = -JUMP * 1.05; S.p.squash = 1;
+  fanfare();
+  burst(b.x, b.y, 30, '190,230,255');
+  S.texts.push({ x: b.x, y: b.y - 26, s: '×2', life: 0, big: true });
+  S.bonus = null;
+}
+
+function gameOver() {
+  S.mode = 'over';
+  const newBest = S.score > best;
+  if (newBest) { best = S.score; localStorage.setItem('ll_best', best); }
+  readyAt = performance.now() + 900;
+  sadNotes();
+  setTimeout(() => {
+    $('msg').textContent = 'Score: ' + S.score.toLocaleString() + (newBest ? '  ★ New best!' : '');
+    $('best').textContent = 'Best: ' + best.toLocaleString();
+    $('overlay').querySelector('.tap').textContent = 'Tap to play again';
+    $('overlay').classList.remove('hidden');
+  }, 600);
+}
+
+function burst(x, y, n, rgb) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28, s = 60 + Math.random() * 180;
+    S.sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0,
+                    max: .5 + Math.random() * .4, rgb, r: 1.5 + Math.random() * 2 });
+  }
+}
+
+let shownScore = -1;
+function updateScore() {
+  if (S.score !== shownScore) { shownScore = S.score; $('score').textContent = S.score.toLocaleString(); }
+}
+
+function update(dt) {
+  time += dt;
+  songBeatUpdate();
+  const p = S.p, prevCam = S.camY;
+
+  // lanterns drift
+  for (const l of S.lanterns) {
+    if (l.hit) l.pop += dt;
+    else l.x = l.baseX + Math.sin(time * l.spd + l.ph) * l.amp * (1 + loud * .6);
+  }
+
+  if (S.mode !== 'title') {
+    const steps = Math.max(1, Math.ceil(dt / STEP)), h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      p.vy = Math.min(p.vy + GRAV * h, 1500);
+      p.y += p.vy * h;
+      const dx = S.targetX - p.x, max = MAX_RUN * h;
+      p.x += Math.max(-max, Math.min(max, dx * Math.min(1, 8 * h)));
+      p.x = Math.min(Math.max(p.x, PR), W - PR);
+      if (Math.abs(dx) > 6) p.face = dx > 0 ? 1 : -1;
+
+      if (p.y >= -PR) {
+        if (S.mode === 'play' && S.combo > 0) gameOver();
+        p.y = -PR; p.vy = 0; p.grounded = true;
+      } else p.grounded = false;
+
+      if (S.mode === 'play') {
+        for (const l of S.lanterns) {
+          if (l.hit) continue;
+          const ddx = l.x - p.x, ddy = l.y - p.y, rr = l.r + PR - 3;
+          if (ddx * ddx + ddy * ddy < rr * rr) hitLantern(l);
+        }
+        const b = S.bonus;
+        if (b) {
+          const ddx = b.x - p.x, ddy = b.y - p.y;
+          if (ddx * ddx + ddy * ddy < 26 * 26) hitBonus(b);
+        }
+      }
+    }
+    if (S.mode === 'play' && S.combo > 0 && p.y - S.camY > H + 60) gameOver();
+  }
+  p.squash = Math.max(0, p.squash - dt * 4);
+
+  // camera only rises
+  const target = p.y - H * .45;
+  if (target < S.camY) S.camY += (target - S.camY) * Math.min(1, dt * 7);
+
+  // spawn / cull
+  while (S.nextY > S.camY - 300) spawnLantern();
+  S.lanterns = S.lanterns.filter(l => l.y - S.camY < H + 100 && l.pop < .35);
+
+  // bonus star
+  if (S.bonusDue && S.bonusDue > S.camY - 40 && !S.bonus) {
+    const dir = Math.random() < .5 ? 1 : -1;
+    S.bonus = { x: dir > 0 ? -40 : W + 40, y: S.bonusDue, vx: dir * (110 + Math.random() * 60) };
+    S.bonusDue = 0;
+  }
+  if (S.bonus) {
+    const b = S.bonus;
+    b.x += b.vx * dt;
+    if (b.x < -80 || b.x > W + 80 || b.y - S.camY > H + 80) S.bonus = null;
+  }
+
+  // particles & texts
+  for (const s of S.sparks) { s.life += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 300 * dt; }
+  S.sparks = S.sparks.filter(s => s.life < s.max);
+  for (const t of S.texts) { t.life += dt; t.y -= 40 * dt; }
+  S.texts = S.texts.filter(t => t.life < 1);
+
+  // snow (parallax with camera)
+  const camDelta = prevCam - S.camY;
+  for (const f of snow) {
+    f.y += f.vy * (1 + loud * 1.5) * dt + camDelta * f.depth;
+    f.x += Math.sin(time * .8 + f.ph) * 12 * dt;
+    if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+    if (f.x < -5) f.x = W + 5; else if (f.x > W + 5) f.x = -5;
+  }
+}
+
+// ---------- rendering ----------
+function render() {
+  const cam = S.camY, groundY = -cam;         // screen y of ground line
+  const height = Math.max(0, groundY - (H - GROUND));
+
+  ctx.drawImage(spr.sky.c, 0, 0, W, H);
+  const dark = Math.min(.55, height / 25000);
+  if (dark > 0) { ctx.fillStyle = `rgba(3,4,16,${dark})`; ctx.fillRect(0, 0, W, H); }
+
+  if (loud > .05 || pulse > .05) { ctx.fillStyle = `rgba(255,160,80,${.05 * loud + .04 * pulse})`; ctx.fillRect(0, 0, W, H); }
+  // stars
+  const so = (height * .03) % H;
+  ctx.fillStyle = '#fff';
+  for (const s of stars) {
+    ctx.globalAlpha = .45 + .45 * Math.sin(time * 2 + s.t);
+    ctx.fillRect(s.x, (s.y + so) % H, s.r, s.r);
+  }
+  ctx.globalAlpha = 1;
+
+  // moon
+  const moonY = H * .14 + height * .02;
+  if (moonY < H + 70) ctx.drawImage(spr.moon.c, W * .76 - 70, moonY - 70, 140, 140);
+
+  // hills (parallax)
+  const hillY = groundY * .6 + (H - GROUND) * .4 - 240;
+  if (hillY < H) ctx.drawImage(spr.hills.c, 0, hillY, W, 240);
+
+  // ground
+  if (groundY < H + 10) {
+    const gg = ctx.createLinearGradient(0, groundY, 0, groundY + GROUND);
+    gg.addColorStop(0, '#eef3ff'); gg.addColorStop(1, '#a8b8e6');
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.moveTo(0, groundY + 4);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, groundY + Math.sin(x * .05) * 3);
+    ctx.lineTo(W, groundY); ctx.lineTo(W, H + 10); ctx.lineTo(0, H + 10); ctx.fill();
+  }
+
+  // lanterns
+  const L = spr.lantern;
+  for (const l of S.lanterns) {
+    const sy = l.y - cam;
+    if (sy < -50 || sy > H + 50) continue;
+    const sc = (l.r / 22) * (1 + l.pop * 2.2) * (1 + .12 * pulse);
+    const bob = Math.sin(time * 2 + l.ph) * 2;
+    ctx.globalAlpha = l.hit ? Math.max(0, 1 - l.pop / .35) : 1;
+    ctx.drawImage(L.c, l.x - 36 * sc, sy - 38 * sc + bob, 72 * sc, 72 * sc);
+  }
+  ctx.globalAlpha = 1;
+
+  // bonus star with tail
+  if (S.bonus) {
+    const b = S.bonus, sy = b.y - cam;
+    const tail = ctx.createLinearGradient(b.x, 0, b.x - Math.sign(b.vx) * 70, 0);
+    tail.addColorStop(0, 'rgba(190,230,255,.6)'); tail.addColorStop(1, 'rgba(190,230,255,0)');
+    ctx.fillStyle = tail;
+    ctx.beginPath(); ctx.moveTo(b.x, sy - 6); ctx.lineTo(b.x - Math.sign(b.vx) * 70, sy);
+    ctx.lineTo(b.x, sy + 6); ctx.fill();
+    ctx.save(); ctx.translate(b.x, sy); ctx.rotate(time * 3);
+    ctx.drawImage(spr.star.c, -32, -32, 64, 64); ctx.restore();
+  }
+
+  // player
+  const p = S.p, py = p.y - cam;
+  const sq = p.squash;
+  ctx.save();
+  ctx.translate(p.x, py);
+  ctx.rotate(Math.max(-.35, Math.min(.35, p.vy / 2400)) * p.face);
+  ctx.scale(p.face * (1 + sq * .18), 1 - sq * .15);
+  ctx.drawImage(spr.fox.c, -30, -32, 60, 60);
+  ctx.restore();
+
+  // sparks
+  for (const s of S.sparks) {
+    ctx.fillStyle = `rgba(${s.rgb},${1 - s.life / s.max})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y - cam, s.r, 0, 6.283); ctx.fill();
+  }
+
+  // floating text
+  ctx.textAlign = 'center';
+  for (const t of S.texts) {
+    ctx.font = t.big ? '800 30px -apple-system,system-ui,sans-serif' : '700 16px -apple-system,system-ui,sans-serif';
+    ctx.fillStyle = `rgba(255,245,220,${1 - t.life})`;
+    ctx.fillText(t.s, t.x, t.y - cam);
+  }
+
+  // snow
+  ctx.fillStyle = '#fff';
+  for (const f of snow) {
+    ctx.globalAlpha = f.a;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---------- audio (original music-box score, synthesized) ----------
+let AC = null, master, musicBus, sfxBus, musicOn = false, nextNote = 0, step = 0;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+function initAudio() {
+  if (AC) { if (AC.state !== 'running') AC.resume(); return; }
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value = muted ? 0 : .9; master.connect(AC.destination);
+  const rev = AC.createConvolver(); rev.buffer = impulse(2.8);
+  const wet = AC.createGain(); wet.gain.value = .4; rev.connect(wet); wet.connect(master);
+  musicBus = AC.createGain(); musicBus.gain.value = .2; musicBus.connect(master); musicBus.connect(rev);
+  sfxBus = AC.createGain(); sfxBus.gain.value = .32; sfxBus.connect(master); sfxBus.connect(rev);
+  // unlock on iOS with a silent buffer
+  const b = AC.createBufferSource(); b.buffer = AC.createBuffer(1, 1, 22050); b.connect(AC.destination); b.start(0);
+}
+
+function impulse(sec) {
+  const len = AC.sampleRate * sec, buf = AC.createBuffer(2, len, AC.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  }
+  return buf;
+}
+
+function tone(freq, t, dur, bus, vol, bright = .25) {
+  const g = AC.createGain(), o = AC.createOscillator(), o2 = AC.createOscillator(), g2 = AC.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  o2.type = 'sine'; o2.frequency.value = freq * 3.01; g2.gain.value = bright;
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .006);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05);
+}
+
+// 16-bar waltz in D major, 6 eighth-note steps per bar. Original melody.
+const MEL = [
+  [74,0,76,78,0,76],[74,0,0,71,0,0],[71,0,74,79,0,78],[76,0,0,0,0,0],
+  [78,0,81,78,0,76],[74,0,71,74,0,0],[79,0,78,76,0,74],[73,0,76,0,0,0],
+  [71,0,74,76,0,74],[78,0,0,74,0,0],[79,0,81,79,0,78],[76,0,0,73,0,0],
+  [74,76,78,81,0,78],[74,0,71,0,0,0],[71,0,73,76,0,73],[74,0,0,0,0,0]
+];
+const CH = { D: [50, 62, 66], Bm: [47, 62, 66], G: [43, 62, 67], A: [45, 61, 64] };
+const PROG = ['D','Bm','G','A','D','Bm','G','A','G','D','G','A','D','Bm','G','D'];
+const STEP_SEC = 60 / 100 / 2;
+
+function pad(midis, t, dur) {
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+  const g = AC.createGain(); g.gain.setValueAtTime(.0001, t);
+  g.gain.linearRampToValueAtTime(.07, t + .4); g.gain.linearRampToValueAtTime(.0001, t + dur);
+  f.connect(g); g.connect(musicBus);
+  for (const m of midis) for (const d of [-6, 6]) {
+    const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = d;
+    o.connect(f); o.start(t); o.stop(t + dur + .05);
+  }
+}
+let noiseBuf = null;
+function shaker(t, vol) {
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate * .1, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = AC.createBufferSource(); n.buffer = noiseBuf;
+  const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
+  const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .07);
+  n.connect(f); f.connect(g); g.connect(musicBus); n.start(t);
+}
+
+function startMusic() {
+  if (musicOn || !AC) return;
+  musicOn = true; step = 0; nextNote = AC.currentTime + .1; syncSong();
+  setInterval(() => {
+    if (nextNote < AC.currentTime - .2) nextNote = AC.currentTime + .05;
+    while (nextNote < AC.currentTime + .15) {
+      if (track === 2 && hasSong) { nextNote = AC.currentTime + .15; break; }
+      if (track === 1) { frenzy(); continue; }
+      const bar = (step / 6 | 0) % 16, s = step % 6, ch = CH[PROG[bar]];
+      const loop = (step / 96 | 0) % 2, m = MEL[bar][s];
+      const up = loop ? 12 : 0;
+      if (m) { tone(mtof(m + up), nextNote, 1.6, musicBus, .5);
+               if (loop) tone(mtof(m + up - 4), nextNote, 1.2, musicBus, .18); }
+      if (s === 0) { tone(mtof(ch[0]), nextNote, 2.4, musicBus, .45, .1);
+                     pad([ch[1] - 12, ch[2] - 12, ch[0] + 12], nextNote, STEP_SEC * 6.2); }
+      if (s === 3) tone(mtof(ch[0] + 7), nextNote, 1.4, musicBus, .25, .1);
+      // rolling harp arpeggio
+      const arp = [ch[1], ch[2], ch[1] + 12, ch[2] + 12, ch[1] + 12, ch[2]];
+      tone(mtof(arp[s] + 12), nextNote + STEP_SEC * .5, .7, musicBus, .09, .4);
+      tone(mtof(arp[s]), nextNote, .9, musicBus, .14, .2);
+      if (bar % 4 === 3 && s === 5) tone(mtof(86), nextNote, 2, musicBus, .12, .5);
+      shaker(nextNote, s % 2 ? .05 : .09);
+      shaker(nextNote + STEP_SEC * .5, .03);
+      nextNote += STEP_SEC; step++;
+    }
+  }, 25);
+}
+
+// ---- Track 2 "Frenzy": original fast E-minor dance, speeds up as you climb ----
+const FCH = { Em: [52, 55, 59], Am: [57, 60, 64], B7: [59, 63, 66], C: [48, 52, 55] };
+const FPROG = ['Em','Em','Am','B7','Em','Em','Am','B7','C','B7','Em','Em','C','Am','B7','B7'];
+const OST = [0,0,1,0, 2,0,1,0, 0,0,1,0, 3,2,1,0];
+let lastT = 0, lastSx = .1;
+function noiseHit(t, vol, freq, type, dur) {
+  if (!noiseBuf) shaker(t, 0);
+  const n = AC.createBufferSource(); n.buffer = noiseBuf;
+  const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(musicBus); n.start(t);
+}
+function synth(m, t, dur, vol, type, cut) {
+  const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = type; o.frequency.value = mtof(m); f.type = 'lowpass'; f.frequency.value = cut;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + .02);
+}
+function frenzy() {
+  const ht = S ? Math.max(0, -S.camY - (H - GROUND)) : 0;
+  const sx = 60 / (160 + Math.min(32, ht / 500)) / 4, t = nextNote;
+  const bar = (step / 16 | 0) % 16, s = step % 16, ch = FCH[FPROG[bar]];
+  const tones = [ch[0] + 24, ch[1] + 24, ch[2] + 24, ch[0] + 36];
+  tone(mtof(tones[OST[s]]), t, .25, musicBus, .32, .6);                 // xylophone ostinato
+  if (s === 0 || s === 3 || s === 6 || s === 10)                         // syncopated brass stabs
+    for (const m of ch) synth(m + 12, t, .16, .06, 'sawtooth', 2400);
+  if (s % 2 === 0) synth(ch[0] - 12, t, .14, .22, 'sawtooth', 600);      // driving bass
+  if (s % 4 === 0) {                                                     // kick
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+    g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.0001, t + .18);
+    o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + .2);
+  }
+  if (s === 4 || s === 12) noiseHit(t, .35, 1800, 'bandpass', .12);      // snare
+  noiseHit(t, s % 2 ? .05 : .1, 8000, 'highpass', .04);                  // hats
+  lastT = t; lastSx = sx; nextNote += sx; step++;
+}
+function onBeat() {                       // next 16th-note boundary when track 2 plays
+  const now = AC.currentTime;
+  if (track === 2 && beat && !song.paused) {           // snap to your song's half-beats
+    const h = beat.period / 2, pos = song.currentTime;
+    const k = Math.ceil((pos - beat.offset) / h);
+    return now + Math.max(0, beat.offset + k * h - pos);
+  }
+  if (track !== 1 || !musicOn) return now;
+  let t = lastT; while (t < now) t += lastSx; while (t - lastSx > now) t -= lastSx;
+  return t;
+}
+
+const PENTA = [0, 2, 4, 7, 9];
+function chime(n) {
+  if (!AC) return;
+  const i = (n - 1) % 15, m = 74 + Math.floor(i / 5) * 12 + PENTA[i % 5];
+  const t = onBeat();
+  tone(mtof(m), t, 1.2, sfxBus, .6, .35);
+  tone(mtof(m + 12), t + .01, .6, sfxBus, .15, .2);
+}
+function fanfare() {
+  if (!AC) return;
+  const t = onBeat();
+  [74, 78, 81, 86].forEach((m, k) => tone(mtof(m), t + k * .07, 1.4, sfxBus, .5, .35));
+}
+function sadNotes() {
+  if (!AC) return;
+  const t = AC.currentTime;
+  [81, 76, 73, 69].forEach((m, k) => tone(mtof(m), t + k * .14, 1, sfxBus, .35, .2));
+}
+
+// ---------- home-screen icon (generated) ----------
+function makeIcon() {
+  const ic = makeSprite(180, 180, g => {
+    const bg = g.createLinearGradient(0, 0, 0, 180);
+    bg.addColorStop(0, '#0a1030'); bg.addColorStop(1, '#2d4384');
+    g.fillStyle = bg; g.fillRect(0, 0, 180, 180);
+    g.save(); g.translate(78, 4); g.scale(1.3, 1.3); drawLantern(g); g.restore();
+    g.save(); g.translate(14, 74); g.scale(1.6, 1.6); drawFox(g); g.restore();
+  }, 1);
+  $('touchIcon').href = ic.c.toDataURL('image/png');
+}
+
+// ---------- boot ----------
+resize(); reset(); makeIcon();
+if (best) $('best').textContent = 'Best: ' + best.toLocaleString();
+addEventListener('resize', resize);
+document.addEventListener('visibilitychange', () => {
+  if (!AC) return;
+  document.hidden ? AC.suspend() : AC.resume();
+});
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  update(dt); render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

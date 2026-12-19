@@ -272,6 +272,7 @@ function db(fn) {
   const r = indexedDB.open('lanternleap', 1);
   r.onupgradeneeded = () => r.result.createObjectStore('f');
   r.onsuccess = () => fn(r.result.transaction('f', 'readwrite').objectStore('f'));
+  r.onerror = () => fn({ get() { const o = {}; setTimeout(() => o.onsuccess && o.onsuccess()); return o; }, put() {} });
 }
 function loadSong(blob) { song.src = URL.createObjectURL(blob); hasSong = true; beat = null; analyzeSong(blob); }
 // ---- beat + loudness analysis so gameplay follows your song ----
