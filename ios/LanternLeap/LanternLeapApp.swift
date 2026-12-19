@@ -1,37 +1,30 @@
-import UIKit
+import SwiftUI
 import WebKit
 import AVFoundation
 import UniformTypeIdentifiers
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {
-    func application(_ application: UIApplication,
-                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+struct LanternLeapApp: App {
+    init() {
         // Play game audio even when the ring/silent switch is on silent.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         try? AVAudioSession.sharedInstance().setActive(true)
-        return true
     }
-    // Scene-based launch (required by current iOS).
-    func application(_ application: UIApplication,
-                     configurationForConnecting connectingSceneSession: UISceneSession,
-                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let config = UISceneConfiguration(name: "Default", sessionRole: connectingSceneSession.role)
-        config.delegateClass = SceneDelegate.self
-        return config
+    var body: some Scene {
+        WindowGroup {
+            GameView()
+                .ignoresSafeArea()
+                .background(Color.black)
+                .statusBarHidden()
+                .persistentSystemOverlays(.hidden)   // hide the home indicator
+                .defersSystemGestures(on: .all)      // keep edge swipes in the game
+        }
     }
 }
 
-final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-    var window: UIWindow?
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
-               options connectionOptions: UIScene.ConnectionOptions) {
-        guard let windowScene = scene as? UIWindowScene else { return }
-        let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = GameController()
-        window.makeKeyAndVisible()
-        self.window = window
-    }
+struct GameView: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> GameController { GameController() }
+    func updateUIViewController(_ controller: GameController, context: Context) {}
 }
 
 /// Hosts the game (Web/index.html) full-screen, in portrait or landscape.
