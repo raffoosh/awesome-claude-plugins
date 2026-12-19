@@ -181,16 +181,20 @@ function buildSprites() {
 }
 
 // ---------- world setup ----------
-let oldW = 0, insL = 0, insR = 0, DRAG = 0.9;
+let oldW = 0, insL = 0, insR = 0, DRAG = 0.9, Z = 1, BW = 0, BH = 0;
 const minX = () => PR + insL, maxX = () => W - PR - insR;
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 3);
-  W = innerWidth; H = innerHeight;
+  const box = cv.getBoundingClientRect();
+  BW = Math.round(box.width) || innerWidth; BH = Math.round(box.height) || innerHeight;
+  Z = Math.min(1, BH / 560);                 // short (landscape) screens zoom out to show the same climb
+  W = BW / Z; H = BH / Z;
+  insL /= Z; insR /= Z; DRAG = Math.min(1.6, Math.max(0.9, BW / 430)) / Z;
   const cs = getComputedStyle(document.documentElement);
-  insL = parseFloat(cs.getPropertyValue('--sl')) || 0; insR = parseFloat(cs.getPropertyValue('--sr')) || 0;
-  DRAG = Math.min(1.6, Math.max(0.9, W / 430));
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  insL = (parseFloat(cs.getPropertyValue('--sl')) || 0); insR = (parseFloat(cs.getPropertyValue('--sr')) || 0);
+  DRAG = Math.min(1.6, Math.max(0.9, BW / 430)) / Z;
+  cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR);
+  ctx.setTransform(DPR * Z, 0, 0, DPR * Z, 0, 0);
   buildSprites();
   stars = Array.from({ length: 90 }, () => ({
     x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .3, t: Math.random() * 6
@@ -245,7 +249,7 @@ addEventListener('pointerdown', e => {
   if (e.target.closest && e.target.closest('.hb')) return;
   initAudio();
   if (pid !== null && e.pointerId !== pid) return;   // ignore extra fingers
-  pid = e.pointerId; lastPX = e.clientX; S.targetX = S.p.x;
+  pid = e.pointerId; lastPX = e.clientX / Z; S.targetX = S.p.x;
   const now = performance.now();
   if (S.mode === 'title' || (S.mode === 'over' && now > readyAt)) {
     if (S.mode === 'over') reset();
@@ -258,9 +262,9 @@ addEventListener('pointerdown', e => {
 });
 addEventListener('pointermove', e => {
   if (!S || e.pointerId !== pid) return;
-  const t = S.targetX + (e.clientX - lastPX) * DRAG;
-  S.targetX = Math.min(Math.max(t, Math.max(minX(), S.p.x - 90)), Math.min(maxX(), S.p.x + 90));
-  lastPX = e.clientX;
+  const t = S.targetX + (e.clientX / Z - lastPX) * DRAG;
+  S.targetX = Math.min(Math.max(t, Math.max(minX(), S.p.x - 200)), Math.min(maxX(), S.p.x + 200));
+  lastPX = e.clientX / Z;
 });
 const release = e => { if (e.pointerId === pid) pid = null; };
 addEventListener('pointerup', release);
@@ -413,11 +417,11 @@ function update(dt) {
   if (S.mode !== 'title') {
     const steps = Math.max(1, Math.ceil(dt / STEP)), h = dt / steps;
     for (let i = 0; i < steps; i++) {
-      const g = Math.abs(p.vy) < 140 ? GRAV * .55 : p.vy > 0 ? GRAV * 1.22 : GRAV;
-      p.vy = Math.min(p.vy + g * h, 1500);
+      const g = Math.abs(p.vy) < 140 ? GRAV * .55 : p.vy > 0 ? GRAV * 1.05 : GRAV;
+      p.vy = Math.min(p.vy + g * h, 1000);
       p.y += p.vy * h;
       const dx = S.targetX - p.x, max = MAX_RUN * h;
-      p.vx += (dx * 190 - p.vx * 26) * h;               // spring toward finger, critically damped
+      p.vx += (dx * 280 - p.vx * 33) * h;               // spring toward finger, critically damped
       p.vx = Math.max(-MAX_RUN, Math.min(MAX_RUN, p.vx));
       const mv = Math.max(-max, Math.min(max, p.vx * h));
       p.x += mv;
@@ -433,7 +437,7 @@ function update(dt) {
       if (S.mode === 'play') {
         for (const l of S.lanterns) {
           if (l.hit) continue;
-          const ddx = l.x - p.x, ddy = l.y - p.y, rr = l.r + PR + 8;
+          const ddx = l.x - p.x, ddy = l.y - p.y, rr = l.r + PR + (p.vy > 0 ? 16 : 8);
           if (ddx * ddx + ddy * ddy < rr * rr) hitLantern(l);
         }
         const b = S.bonus;
@@ -772,6 +776,7 @@ function makeIcon() {
 resize(); reset(); makeIcon();
 if (best) $('best').textContent = 'Best: ' + best.toLocaleString();
 addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(() => { const b = cv.getBoundingClientRect(); if (Math.round(b.width) !== BW || Math.round(b.height) !== BH) resize(); }).observe(cv);
 if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 300));
 document.addEventListener('visibilitychange', () => {
