@@ -245,7 +245,7 @@ function spawnLantern() {
   } else x = margin + Math.random() * (W - 2 * margin);
   S.lanterns.push({ x, baseX: x, y: S.nextY, amp, spd: .5 + Math.random() * .7,
                     ph: Math.random() * 6.28, r: Math.max(12, 21 - n * .012), hit: false, pop: 0 });
-  const dens = Math.max(.35, Math.min(1, 430 / W));   // wide screens get more lanterns per height
+  const dens = Math.max(.35, Math.min(1, 430 / W)) * (n < 12 ? 1.5 : 1);   // wide screens get more lanterns per height
   S.nextY -= (45 + Math.min(55, n * .08) + Math.random() * 20) * dens;
   if (n > 0 && n % Math.round(45 / Math.max(.35, Math.min(1, 430 / W))) === 0) S.bonusDue = S.nextY + 30;
 }
@@ -478,6 +478,7 @@ function update(dt) {
   // spring camera: follows the fox up and down, leads in the direction of travel
   const look = Math.max(-H * .18, Math.min(H * .22, p.vy * .16));
   const target = Math.min(-(H - GROUND), p.y - H * (W > H ? .6 : .5) + look);
+  if (S.mode === 'over') S.camV = 0; else
   S.camV += ((target - S.camY) * 38 - S.camV * 12.3) * dt;
   S.camY += S.camV * dt;
   if (S.camY > -(H - GROUND)) { S.camY = -(H - GROUND); S.camV = 0; }
@@ -534,8 +535,8 @@ function render() {
   ctx.globalAlpha = 1;
 
   // moon
-  const moonY = H * .14 + height * .02;
-  if (moonY < H + 70) ctx.drawImage(spr.moon.c, W * .76 - 70, moonY - 70, 140, 140);
+  const moonY = H * .26 + height * .02;
+  if (moonY < H + 70) ctx.drawImage(spr.moon.c, W * .2 - 70, moonY - 70, 140, 140);
 
   // hills (parallax)
   const hillY = groundY * .6 + (H - GROUND) * .4 - 240;
