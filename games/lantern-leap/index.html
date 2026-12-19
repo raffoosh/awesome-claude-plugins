@@ -35,7 +35,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><span id="score">0</span><span><button id="track" class="hb" aria-label="Switch music">♫1</button> <button id="mute" class="hb" aria-label="Toggle sound">♪</button></span></div>
+<div id="hud"><span id="score">0</span><span><button id="pick" class="hb" aria-label="Use your own song">＋</button> <button id="track" class="hb" aria-label="Switch music">♫1</button><input id="file" type="file" accept="audio/*" hidden> <button id="mute" class="hb" aria-label="Toggle sound">♪</button></span></div>
 <div id="overlay">
   <h1>Lantern Leap</h1>
   <p id="msg">Bounce from lantern to lantern. Don't fall!</p>
@@ -229,7 +229,7 @@ function spawnLantern() {
 let readyAt = 0, lastPX = 0;
 const DRAG = 0.9; // fox moves 0.9 px per px of finger travel
 addEventListener('pointerdown', e => {
-  if (e.target.id === 'mute' || e.target.id === 'track') return;
+  if (e.target.closest && e.target.closest('.hb')) return;
   initAudio();
   lastPX = e.clientX;
   const now = performance.now();
@@ -252,15 +252,39 @@ $('mute').addEventListener('click', () => {
   muted = !muted; localStorage.setItem('ll_muted', muted ? '1' : '0');
   $('mute').style.opacity = muted ? .4 : 1;
   if (master) master.gain.setTargetAtTime(muted ? 0 : .9, AC.currentTime, .05);
+  syncSong();
 });
 $('mute').style.opacity = muted ? .4 : 1;
+// ---- tracks: 0 waltz, 1 frenzy, 2 your own song (kept only on this device) ----
 let track = +localStorage.getItem('ll_track') || 0;
-$('track').textContent = '♫' + (track + 1);
-$('track').addEventListener('click', () => {
-  track = 1 - track; localStorage.setItem('ll_track', track);
-  $('track').textContent = '♫' + (track + 1);
+const song = new Audio(); song.loop = true; let hasSong = false;
+const LABELS = ['♫1', '♫2', '♫★'];
+function setTrack(n) {
+  track = n; localStorage.setItem('ll_track', n); $('track').textContent = LABELS[n];
   if (AC) { step = 0; nextNote = AC.currentTime + .05; }
+  syncSong();
+}
+function syncSong() {
+  song.muted = muted;
+  if (track === 2 && hasSong && musicOn) song.play().catch(() => {}); else song.pause();
+}
+function db(fn) {
+  const r = indexedDB.open('lanternleap', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('f');
+  r.onsuccess = () => fn(r.result.transaction('f', 'readwrite').objectStore('f'));
+}
+function loadSong(blob) { song.src = URL.createObjectURL(blob); hasSong = true; }
+db(st => { const g = st.get('song'); g.onsuccess = () => {
+  if (g.result) loadSong(g.result); else if (track === 2) track = 0;
+  setTrack(track);
+}; });
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  loadSong(f); db(st => st.put(f, 'song'));
+  setTrack(2);                        // your song becomes the default
 });
+$('track').addEventListener('click', () => setTrack((track + 1) % (hasSong ? 3 : 2)));
 
 // ---------- game logic ----------
 function hitLantern(l) {
@@ -549,10 +573,11 @@ function shaker(t, vol) {
 
 function startMusic() {
   if (musicOn || !AC) return;
-  musicOn = true; step = 0; nextNote = AC.currentTime + .1;
+  musicOn = true; step = 0; nextNote = AC.currentTime + .1; syncSong();
   setInterval(() => {
     if (nextNote < AC.currentTime - .2) nextNote = AC.currentTime + .05;
     while (nextNote < AC.currentTime + .15) {
+      if (track === 2 && hasSong) { nextNote = AC.currentTime + .15; break; }
       if (track === 1) { frenzy(); continue; }
       const bar = (step / 6 | 0) % 16, s = step % 6, ch = CH[PROG[bar]];
       const loop = (step / 96 | 0) % 2, m = MEL[bar][s];
