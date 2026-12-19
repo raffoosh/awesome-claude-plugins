@@ -432,6 +432,9 @@ function update(dt) {
   for (const l of S.lanterns) {
     if (l.hit) l.pop += dt;
     else l.x = l.baseX + Math.sin(time * l.spd + l.ph) * l.amp * (1 + loud * .6);
+    if (S.mode === 'play' && !l.hit) l.y += (22 + Math.min(28, S.combo * .25)) * dt;   // slowly falling
+    const below = l.y - S.topY - H * .3;              // too far below to climb back from
+    l.fade = below > 0 ? Math.min(1, below / (H * .12)) : 0;
   }
 
   if (S.mode !== 'title') {
@@ -456,7 +459,7 @@ function update(dt) {
 
       if (S.mode === 'play') {
         for (const l of S.lanterns) {
-          if (l.hit) continue;
+          if (l.hit || l.fade > .5) continue;
           const ddx = l.x - p.x, ddy = l.y - p.y, rr = l.r + PR + (p.vy > 0 ? 16 : 8);
           if (ddx * ddx + ddy * ddy < rr * rr) hitLantern(l);
         }
@@ -468,7 +471,7 @@ function update(dt) {
       }
     }
     S.topY = Math.min(S.topY, p.y);
-    if (S.mode === 'play' && S.combo > 0 && p.y - S.topY > H * 1.5) gameOver();
+    if (S.mode === 'play' && S.combo > 0 && p.y - S.topY > H * .8) gameOver();
   }
   p.squash = Math.max(0, p.squash - dt * 4);
 
@@ -481,7 +484,7 @@ function update(dt) {
 
   // spawn / cull
   while (S.nextY > S.camY - 300) spawnLantern();
-  S.lanterns = S.lanterns.filter(l => l.y - S.topY < H * 1.6 && l.pop < .35);
+  S.lanterns = S.lanterns.filter(l => (l.fade || 0) < 1 && l.pop < .35);
 
   // bonus star
   if (S.bonusDue && S.bonusDue > S.camY - 40 && !S.bonus) {
@@ -555,7 +558,7 @@ function render() {
     if (sy < -50 || sy > H + 50) continue;
     const sc = (l.r / 22) * (1 + l.pop * 2.2) * (1 + .12 * pulse);
     const bob = Math.sin(time * 2 + l.ph) * 2;
-    ctx.globalAlpha = l.hit ? Math.max(0, 1 - l.pop / .35) : 1;
+    ctx.globalAlpha = l.hit ? Math.max(0, 1 - l.pop / .35) : 1 - (l.fade || 0);
     ctx.drawImage(L.c, l.x - 36 * sc, sy - 38 * sc + bob, 72 * sc, 72 * sc);
   }
   ctx.globalAlpha = 1;
